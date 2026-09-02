@@ -1,0 +1,55 @@
+MACHINE LEARNING LAB 
+ 
+Course Code 
+L 
+T 
+P 
+Credit 
+BCIH441 
+0 
+0 
+2 
+1 
+ 
+ 
+CLO1. Apply various Machine Learning search algorithms. 
+CLO2. Understand the fundamentals of knowledge representation, inference. 
+CLO3. Understand the fundamentals of theorem proving using ML tools. 
+CLO4. Demonstrate working knowledge of reasoning in the presence of incomplete and/or 
+uncertain information. 
+ 
+List of Practical 
+ 
+1. Demonstrate various data pre-processing techniques for a given dataset. 
+2. Implement Simple and Multiple Linear Regression Models. 
+3. Develop Logistic Regression Model for a given dataset. 
+4. Develop Decision Tree Classification model for a given dataset and use it to classify a new 
+sample. 
+5. Implement the naïve Bayesian classifier for a sample training data set stored as a .CSV file. 
+Compute the accuracy of the classifier, considering few test data sets.  
+6. Implement Naïve Bayes theorem to classify the English text. 
+7. Build KNN Classification model for a given dataset. 
+8. Implement Random forest ensemble method on a given dataset. 
+9. Show the implementation of K-Means clustering Algorithm. 
+10. Write a program to implement k-Nearest Neighbour algorithm to classify the iris data set. 
+Print both correct and wrong predictions. 
+ 
+Examination Scheme: 
+ 
+IA 
+EE 
+A 
+PR 
+LR 
+V 
+PR 
+V 
+5 
+15 
+15 
+15 
+25 
+25 
+ 
+Note: IA –Internal Assessment, EE- External Exam, PR- Performance, LR – Lab Record, V – 
+Viva. 

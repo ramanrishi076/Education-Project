@@ -1,0 +1,31 @@
+ASSIGNMENT 1: 
+Note: The assignment must be submi1ed by next Monday. I will share the submission link. 
+If the assignment is found to be copied and pasted from ChatGPT or any other source, 
+marks will be deducted. 
+ 
+CASE STUDY: 
+Cloud Compu*ng and Virtualiza*on in Food Delivery Applica*ons: 
+Food delivery applica.ons such as Zomato and Swiggy use cloud compu.ng and 
+virtualiza.on to manage orders, users, and delivery services eﬃciently. When a 
+user places an order through the mobile app, the request is sent via the internet 
+to cloud servers where it is processed. The cloud system checks restaurant 
+availability, assigns a delivery partner, and manages payment processing. The 
+system uses Infrastructure as a Service (IaaS) for servers and storage, PlaGorm 
+as a Service (PaaS) for applica.on development and deployment, and SoHware 
+as a Service (SaaS) for providing the app interface to users. Virtualiza.on allows 
+mul.ple virtual machines to run on a single physical server, where each virtual 
+machine handles diﬀerent tasks such as order processing, database 
+management, and tracking services. The delivery partner’s GPS loca.on is 
+con.nuously sent to the cloud, which updates the user in real .me. All data such 
+as user proﬁles, order history, and payment details are stored in cloud databases. 
+The system is scalable, meaning it can automa.cally increase resources during 
+peak hours and decrease them during low usage, ensuring smooth performance 
+and eﬃcient resource u.liza.on. 
+ 
+QUESTIONS (5*2) 
+1. Explain the role of cloud compu.ng in the given case study.  
+2. Iden.fy and explain the cloud service models used in this system.  
+3. How does virtualiza.on improve system performance in this applica.on?  
+4. Explain the working of real-.me tracking using cloud.  
+5. Explain the architecture of the system shown in the case study.  
+ 

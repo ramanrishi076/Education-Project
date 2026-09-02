@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>AI Study Planner Pro+</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+/* ── Base tokens ───────────────────────────────────────────────── */
+:root {
+    --primary:#4e73df;
+    --bg:#f8f9fc;
+    --card:#fff;
+    --text:#333;
+    --border:#e0e4ef;
+
+    /* Copilot */
+    --cp-bg:#1a1a2e;
+    --cp-header:#16213e;
+    --cp-input-bg:#0f3460;
+    --cp-accent:#4e73df;
+    --cp-msg-user:#1e3a5f;
+    --cp-msg-ai:#1a2a1a;
+    --cp-text:#e8eaf6;
+    --cp-muted:#8892b0;
+    --cp-border:#2a2a4a;
+    --cp-width:300px;
+}
+
+body.dark {
+    --bg:#1e1e2f;
+    --card:#2c2c3c;
+    --text:#f5f5f5;
+    --border:#3a3a5a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    margin:0;
+    font-family: Segoe UI, sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+    transition:background 0.3s, color 0.3s;
+}
+
+/* ── Left nav ──────────────────────────────────────────────────── */
+.sidebar {
+    width:220px;
+    min-width:220px;
+    background:var(--primary);
+    color:white;
+    padding:20px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+}
+
+.sidebar h2 { margin:0 0 14px; font-size:1.05rem; }
+
+.sidebar button {
+    width:100%;
+    margin:4px 0;
+    padding:10px;
+    border:none;
+    border-radius:5px;
+    cursor:pointer;
+    background:rgba(255,255,255,0.12);
+    color:white;
+    font-family:inherit;
+    font-size:0.88rem;
+    text-align:left;
+    transition:background 0.2s;
+}
+.sidebar button:hover { background:rgba(255,255,255,0.25); }
+.sidebar button.active { background:rgba(255,255,255,0.32); font-weight:600; }
+
+/* ── Main area ─────────────────────────────────────────────────── */
+.main {
+    flex:1;
+    padding:30px;
+    overflow-y:auto;
+    min-width:0;
+}
+
+.card {
+    background:var(--card);
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 5px 15px rgba(0,0,0,0.05);
+    border:1px solid var(--border);
+}
+
+table { width:100%; border-collapse:collapse; margin-top:10px; }
+th, td { padding:8px; border:1px solid #ddd; vertical-align:top; }
+th { background:#4e73df; color:white; }
+
+.progress-bar { width:100%; background:#ddd; border-radius:5px; }
+.progress-fill { height:15px; background:#1cc88a; border-radius:5px; width:0%; transition:width 0.4s; }
+
+.calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.calendar div { padding:10px; text-align:center; border-radius:5px; background:var(--card); }
+.highlight { background:#1cc88a !important; color:white; }
+
+.revision-row td { background:#fff8e1; font-style:italic; color:#b8860b; }
+body.dark .revision-row td { background:#3a3000; color:#ffd54f; }
+
+#topicCount { font-weight:bold; color:var(--primary); margin-top:8px; display:block; }
+
+/* ══════════════════════════════════════════════════════════════
+   COPILOT PANEL
+══════════════════════════════════════════════════════════════ */
+.copilot-panel {
+    width:var(--cp-width);
+    min-width:var(--cp-width);
+    background:var(--cp-bg);
+    display:flex;
+    flex-direction:column;
+    border-left:1px solid var(--cp-border);
+    position:relative;
+    transition:width 0.25s, min-width 0.25s;
+    overflow:hidden;
+}
+
+.copilot-panel.collapsed {
+    width:38px;
+    min-width:38px;
+}
+
+/* Collapse tab on left edge of panel */
+.cp-toggle {
+    position:absolute;
+    left:-13px;
+    top:50%;
+    transform:translateY(-50%);
+    width:13px;
+    height:48px;
+    background:var(--cp-bg);
+    border:1px solid var(--cp-border);
+    border-right:none;
+    border-radius:6px 0 0 6px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--cp-muted);
+    font-size:9px;
+    z-index:20;
+    user-select:none;
+}
+
+/* Header */
+.cp-header {
+    background:var(--cp-header);
+    padding:11px 13px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    border-bottom:1px solid var(--cp-border);
+    white-space:nowrap;
+    flex-shrink:0;
+}
+
+.cp-header-title {
+    display:flex;
+    align-items:center;
+    gap:7px;
+    color:var(--cp-text);
+    font-size:0.82rem;
+    font-weight:600;
+    font-family:'JetBrains Mono', monospace;
+}
+
+.cp-dot {
+    width:7px; height:7px;
+    background:#1cc88a;
+    border-radius:50%;
+    animation:cpPulse 2s ease-in-out infinite;
+}
+
+@keyframes cpPulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:0.45; transform:scale(0.75); }
+}
+
+.cp-header-btns { display:flex; gap:5px; }
+
+.cp-icon-btn {
+    background:none;
+    border:none;
+    color:var(--cp-muted);
+    cursor:pointer;
+    font-size:13px;
+    padding:3px 5px;
+    border-radius:4px;
+    transition:color 0.2s, background 0.2s;
+}
+.cp-icon-btn:hover { color:var(--cp-text); background:rgba(255,255,255,0.08); }
+
+/* Session tabs */
+.cp-sessions {
+    background:var(--cp-header);
+    padding:5px 8px;
+    display:flex;
+    gap:5px;
+    border-bottom:1px solid var(--cp-border);
+    overflow-x:auto;
+    white-space:nowrap;
+    flex-shrink:0;
+}
+.cp-sessions::-webkit-scrollbar { height:2px; }
+.cp-sessions::-webkit-scrollbar-thumb { background:var(--cp-border); }
+
+.cp-tab {
+    padding:3px 10px;
+    border-radius:4px;
+    font-size:0.72rem;
+    color:var(--cp-muted);
+    cursor:pointer;
+    border:1px solid transparent;
+    background:none;
+    font-family:'JetBrains Mono', monospace;
+    transition:all 0.18s;
+}
+.cp-tab.active { background:var(--cp-accent); color:white; border-color:var(--cp-accent); }
+.cp-tab:hover:not(.active) { border-color:var(--cp-border); color:var(--cp-text); }
+
+.cp-new-tab {
+    padding:3px 8px;
+    border-radius:4px;
+    font-size:0.72rem;
+    color:var(--cp-muted);
+    cursor:pointer;
+    background:none;
+    border:1px dashed var(--cp-border);
+    font-family:inherit;
+    transition:all 0.18s;
+}
+.cp-new-tab:hover { color:var(--cp-text); border-color:var(--cp-muted); }
+
+/* Messages */
+.cp-messages {
+    flex:1;
+    overflow-y:auto;
+    padding:12px 11px;
+    display:flex;
+    flex-direction:column;
+    gap:11px;
+    scroll-behavior:smooth;
+}
+.cp-messages::-webkit-scrollbar { width:3px; }
+.cp-messages::-webkit-scrollbar-thumb { background:var(--cp-border); border-radius:2px; }
+
+/* Welcome card */
+.cp-welcome {
+    background:rgba(78,115,223,0.1);
+    border:1px solid rgba(78,115,223,0.25);
+    border-radius:8px;
+    padding:13px;
+    color:var(--cp-text);
+    font-size:0.8rem;
+    line-height:1.5;
+}
+.cp-welcome h4 {
+    margin:0 0 7px;
+    font-size:0.85rem;
+    color:#7ba7ff;
+    font-family:'JetBrains Mono', monospace;
+}
+
+.cp-suggestions { display:flex; flex-direction:column; gap:5px; margin-top:9px; }
+
+.cp-chip {
+    background:rgba(78,115,223,0.15);
+    border:1px solid rgba(78,115,223,0.3);
+    border-radius:6px;
+    padding:6px 9px;
+    font-size:0.76rem;
+    color:#a0bcff;
+    cursor:pointer;
+    text-align:left;
+    font-family:inherit;
+    width:100%;
+    transition:all 0.18s;
+}
+.cp-chip:hover { background:rgba(78,115,223,0.3); color:white; }
+
+/* Message bubbles */
+.cp-msg {
+    display:flex;
+    flex-direction:column;
+    gap:3px;
+    animation:msgIn 0.22s ease;
+}
+
+@keyframes msgIn {
+    from { opacity:0; transform:translateY(5px); }
+    to   { opacity:1; transform:translateY(0); }
+}
+
+.cp-msg-label {
+    font-size:0.66rem;
+    font-family:'JetBrains Mono', monospace;
+    color:var(--cp-muted);
+    text-transform:uppercase;
+    letter-spacing:0.05em;
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+
+.cp-avatar {
+    width:15px; height:15px;
+    border-radius:50%;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-size:8px;
+    font-weight:700;
+}
+.cp-msg.user .cp-avatar { background:var(--cp-accent); color:white; }
+.cp-msg.ai   .cp-avatar { background:#1cc88a; color:#0a0a0a; }
+
+.cp-bubble {
+    padding:9px 11px;
+    border-radius:8px;
+    font-size:0.82rem;
+    line-height:1.55;
+    color:var(--cp-text);
+    white-space:pre-wrap;
+    word-break:break-word;
+}
+.cp-msg.user .cp-bubble {
+    background:var(--cp-msg-user);
+    border:1px solid rgba(78,115,223,0.3);
+}
+.cp-msg.ai .cp-bubble {
+    background:var(--cp-msg-ai);
+    border:1px solid rgba(28,200,138,0.2);
+}
+
+/* Typing indicator */
+.cp-typing .cp-bubble {
+    display:flex;
+    gap:4px;
+    align-items:center;
+    padding:11px 13px;
+}
+.cp-dot-bounce {
+    width:6px; height:6px;
+    border-radius:50%;
+    background:#1cc88a;
+    animation:dotBounce 1.2s ease-in-out infinite;
+}
+.cp-dot-bounce:nth-child(2) { animation-delay:0.2s; }
+.cp-dot-bounce:nth-child(3) { animation-delay:0.4s; }
+
+@keyframes dotBounce {
+    0%,80%,100% { transform:translateY(0); opacity:0.4; }
+    40%          { transform:translateY(-6px); opacity:1; }
+}
+
+/* System note */
+.cp-system-note {
+    background:rgba(28,200,138,0.1);
+    border:1px solid rgba(28,200,138,0.25);
+    border-radius:6px;
+    padding:7px 11px;
+    font-size:0.76rem;
+    color:#1cc88a;
+    font-family:'JetBrains Mono', monospace;
+    animation:msgIn 0.3s ease;
+}
+
+/* Input area */
+.cp-input-area {
+    padding:9px 11px 13px;
+    border-top:1px solid var(--cp-border);
+    background:var(--cp-header);
+    flex-shrink:0;
+}
+
+.cp-input-label {
+    font-size:0.68rem;
+    color:var(--cp-muted);
+    font-family:'JetBrains Mono', monospace;
+    margin-bottom:5px;
+    display:flex;
+    align-items:center;
+    gap:5px;
+}
+.cp-input-label::before {
+    content:'';
+    width:5px; height:5px;
+    background:var(--cp-accent);
+    border-radius:50%;
+}
+
+.cp-input-box {
+    background:var(--cp-input-bg);
+    border:1px solid var(--cp-border);
+    border-radius:7px;
+    padding:9px 11px;
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    transition:border-color 0.2s;
+}
+.cp-input-box:focus-within { border-color:var(--cp-accent); }
+
+.cp-textarea {
+    background:none;
+    border:none;
+    outline:none;
+    color:var(--cp-text);
+    font-family:Segoe UI, sans-serif;
+    font-size:0.82rem;
+    resize:none;
+    min-height:55px;
+    max-height:110px;
+    overflow-y:auto;
+}
+.cp-textarea::placeholder { color:var(--cp-muted); }
+
+.cp-input-footer {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+}
+
+.cp-send-btn {
+    background:var(--cp-accent);
+    border:none;
+    border-radius:5px;
+    color:white;
+    padding:5px 12px;
+    font-size:0.78rem;
+    font-weight:600;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:4px;
+    transition:background 0.2s, transform 0.1s;
+}
+.cp-send-btn:hover { background:#3a5abf; }
+.cp-send-btn:active { transform:scale(0.95); }
+.cp-send-btn:disabled { background:#444; opacity:0.6; cursor:not-allowed; }
+
+.cp-char-count {
+    font-size:0.68rem;
+    color:var(--cp-muted);
+    font-family:'JetBrains Mono', monospace;
+}
+
+/* Collapsed vertical label */
+.cp-collapsed-label {
+    display:none;
+    flex-direction:column;
+    align-items:center;
+    padding:16px 0;
+    gap:10px;
+    cursor:pointer;
+    height:100%;
+}
+.copilot-panel.collapsed .cp-collapsed-label { display:flex; }
+.cp-collapsed-label span {
+    writing-mode:vertical-rl;
+    transform:rotate(180deg);
+    font-size:0.62rem;
+    color:var(--cp-muted);
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.1em;
+    user-select:none;
+}
+</style>
+</head>
+
+<body>
+
+<!-- ── Left sidebar ──────────────────────────────────────────────── -->
+<div class="sidebar">
+<h2>📘 Study AI</h2>
+<button id="btn-upload"    onclick="show('upload')">Syllabus</button>
+<button id="btn-timetable" onclick="show('timetable')">Timetable</button>
+<button id="btn-calendar"  onclick="show('calendar')">Calendar</button>
+<button id="btn-progress"  onclick="show('progress')">Progress</button>
+<button id="btn-history"   onclick="show('history')">History</button>
+<button onclick="toggleDark()" style="margin-top:auto;">🌙 Dark Mode</button>
+</div>
+
+<!-- ── Main content ─────────────────────────────────────────────── -->
+<div class="main">
+
+<!-- Syllabus -->
+<div id="upload" class="section">
+<div class="card">
+<h3>Syllabus Table</h3>
+<input type="file" id="fileInput">
+<button onclick="uploadFile()">Process</button>
+<span id="topicCount"></span>
+<table id="topicsTable"></table>
+<h4>Marks Assessment</h4>
+<table id="marksTable">
+<tr><th>Subject</th><th>Max Marks</th><th>Obtained</th></tr>
+</table>
+</div>
+</div>
+
+<!-- History -->
+<div id="history" class="section" style="display:none;">
+<div class="card">
+<h3>Upload History</h3>
+<button onclick="clearHistory()" style="margin-bottom:12px;padding:7px 16px;background:#e74a3b;color:white;border:none;border-radius:6px;cursor:pointer;font-size:0.85rem;">🗑️ Clear History</button>
+<ul id="historyList"></ul>
+</div>
+</div>
+
+<!-- Timetable -->
+<div id="timetable" class="section" style="display:none;">
+<div class="card">
+<h3>AI Timetable Generator</h3>
+<p style="color:#666;font-size:0.9em;">
+  Your syllabus is split into <strong>36 study units</strong> by the backend.
+  Choose how many days to spread them across.
+</p>
+<label>Study Days:</label>
+<input type="number" id="days" value="36" min="1" max="365">
+<label style="margin-left:12px;">Units per day:</label>
+<input type="number" id="unitsPerDay" value="1" min="1" max="10" readonly style="background:#eee;width:50px;">
+<button onclick="generateTimetable()" style="margin-left:12px;">Generate Timetable</button>
+<table id="timetableTable" style="margin-top:16px;"></table>
+<h4>Timetable Marks Review</h4>
+<table id="timetableMarks">
+<tr><th>Day</th><th>Performance %</th></tr>
+</table>
+</div>
+</div>
+
+<!-- Calendar -->
+<div id="calendar" class="section" style="display:none;">
+<div class="card">
+<h3>Calendar View</h3>
+<div class="calendar" id="calendarView"></div>
+</div>
+</div>
+
+<!-- Progress -->
+<div id="progress" class="section" style="display:none;">
+<div class="card">
+<h3>Progress & Streak</h3>
+<div class="progress-bar">
+<div class="progress-fill" id="progressFill"></div>
+</div>
+<p id="progressText">0% Completed</p>
+<p id="streakText">🔥 Streak: 0 Days</p>
+</div>
+<div class="card" id="completedTopicsCard">
+<h3>✅ Topics Completed</h3>
+<p id="completedTopicsCount" style="color:#4e73df;font-weight:600;margin:0 0 10px;"></p>
+<ul id="completedTopicsList" style="margin:0;padding-left:18px;line-height:1.9;"></ul>
+<p id="noCompletedMsg" style="color:#999;font-style:italic;">No topics completed yet. Check off topics in the Syllabus tab!</p>
+</div>
+</div>
+
+</div><!-- /main -->
+
+<!-- ══════════════════════════════════════════════════════════════
+     COPILOT PANEL
+═══════════════════════════════════════════════════════════════ -->
+<div class="copilot-panel" id="copilotPanel">
+
+  <!-- Collapse toggle tab -->
+  <div class="cp-toggle" id="cpToggle" onclick="toggleCopilot()" title="Toggle Copilot">◀</div>
+
+  <!-- Collapsed vertical label (shown only when collapsed) -->
+  <div class="cp-collapsed-label" onclick="toggleCopilot()">
+    <span>Study Copilot</span>
+  </div>
+
+  <!-- Header -->
+  <div class="cp-header">
+    <div class="cp-header-title">
+      <div class="cp-dot"></div>
+      Study Copilot
+    </div>
+    <div class="cp-header-btns">
+      <button class="cp-icon-btn" title="Clear chat" onclick="clearChat()">🗑</button>
+      <button class="cp-icon-btn" title="New session" onclick="newSession()">＋</button>
+    </div>
+  </div>
+
+  <!-- Session tabs -->
+  <div class="cp-sessions" id="cpSessions"></div>
+
+  <!-- Messages -->
+  <div class="cp-messages" id="cpMessages"></div>
+
+  <!-- Input -->
+  <div class="cp-input-area">
+    <div class="cp-input-label">Describe what to ask</div>
+    <div class="cp-input-box">
+      <textarea
+        class="cp-textarea"
+        id="cpInput"
+        placeholder="Ask about your syllabus, timetable, study tips…"
+        onkeydown="handleCpKey(event)"
+        oninput="updateCharCount()"
+      ></textarea>
+      <div class="cp-input-footer">
+        <span class="cp-char-count" id="cpCharCount">0 / 500</span>
+        <button class="cp-send-btn" id="cpSendBtn" onclick="sendMessage()">↑ Send</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════════ -->
+<script>
+/* ── App state ─────────────────────────────────────────────────── */
+let topicsList    = [];
+let timetableData = [];
+let streak        = 0;
+let calendarDays  = [];
+const TOTAL_UNITS = 36;
+
+/* ── Copilot state ─────────────────────────────────────────────── */
+let sessions      = [{ id:1, name:"Session 1", messages:[] }];
+let activeSession = 0;
+let isCopilotOpen = true;
+let isAITyping    = false;
+
+/* ─────────────────────────────────────────────────────────────────
+   NAVIGATION
+───────────────────────────────────────────────────────────────── */
+function show(id){
+  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+  document.getElementById(id).style.display = 'block';
+  document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+  const btn = document.getElementById('btn-' + id);
+  if(btn) btn.classList.add('active');
+}
+
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   UPLOAD
+───────────────────────────────────────────────────────────────── */
+async function uploadFile(){
+  const file = document.getElementById("fileInput").files[0];
+  if(!file) return alert("Please select a PDF file first.");
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const res  = await fetch("http://127.0.0.1:8000/upload", { method:"POST", body:formData });
+    const data = await res.json();
+
+    topicsList = Object.values(data.structured_topics).flat();
+
+    document.getElementById("topicCount").textContent =
+      `✅ ${topicsList.length} study units generated from your syllabus.`;
+
+    renderTopicsTable();
+    renderMarksTable();
+    saveToHistory(file.name);
+
+    // Notify copilot
+    addSystemNote(`📄 Syllabus loaded: ${topicsList.length} study units from "${file.name}". Ask me anything about your topics!`);
+
+  } catch(e) {
+    alert("Could not connect to backend. Make sure FastAPI is running on port 8000.");
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   HISTORY
+───────────────────────────────────────────────────────────────── */
+function saveToHistory(filename){
+  let history = JSON.parse(localStorage.getItem("history")) || [];
+  history.push({ filename, topics:topicsList, timetable:timetableData });
+  localStorage.setItem("history", JSON.stringify(history));
+  loadHistory();
+}
+
+function loadHistory(){
+  let history = JSON.parse(localStorage.getItem("history")) || [];
+  const list  = document.getElementById("historyList");
+  if(!list) return;
+  list.innerHTML = "";
+  history.forEach((item, index) => {
+    const li = document.createElement("li");
+    li.textContent  = item.filename;
+    li.style.cursor = "pointer";
+    li.onclick = () => loadHistoryItem(index);
+    list.appendChild(li);
+  });
+}
+
+function loadHistoryItem(index){
+  let history = JSON.parse(localStorage.getItem("history")) || [];
+  let item    = history[index];
+  if(!item) return;
+  topicsList    = item.topics    || [];
+  timetableData = item.timetable || [];
+  renderTopicsTable();
+  renderMarksTable();
+  renderTimetableFromData();
+  show('upload');
+}
+
+function clearHistory(){
+  if(!confirm("Clear all upload history? This cannot be undone.")) return;
+  localStorage.removeItem("history");
+  loadHistory();
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   SYLLABUS TABLE
+───────────────────────────────────────────────────────────────── */
+function renderTopicsTable(){
+  const table = document.getElementById("topicsTable");
+  if(!table) return;
+  table.innerHTML = "<tr><th>#</th><th>Study Unit</th><th>Priority</th><th>Done</th></tr>";
+
+  topicsList.forEach((topic, index) => {
+    const row        = table.insertRow();
+    const isRevision = topic.toLowerCase().startsWith("revision");
+    if(isRevision) row.classList.add("revision-row");
+
+    row.insertCell(0).innerText = index + 1;
+    row.insertCell(1).innerText = topic;
+
+    const select = document.createElement("select");
+    ["High","Medium","Low"].forEach(level => {
+      const opt = document.createElement("option");
+      opt.text  = level;
+      select.add(opt);
+    });
+    if(isRevision) select.value = "Low";
+    row.insertCell(2).appendChild(select);
+
+    const checkbox    = document.createElement("input");
+    checkbox.type     = "checkbox";
+    checkbox.onchange = updateProgress;
+    row.insertCell(3).appendChild(checkbox);
+  });
+}
+
+function renderMarksTable(){
+  const table = document.getElementById("marksTable");
+  if(!table) return;
+  table.innerHTML = "<tr><th>Study Unit</th><th>Max Marks</th><th>Obtained</th><th>%</th></tr>";
+  topicsList.slice(0, 5).forEach((topic, i) => {
+    const row = table.insertRow();
+    row.insertCell(0).innerText = topic;
+    row.insertCell(1).innerText = "100";
+
+    const obtainedCell = row.insertCell(2);
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = "100";
+    input.value = "0";
+    input.style.cssText = "width:65px;padding:3px 6px;border:1px solid #ccc;border-radius:4px;font-size:0.85rem;";
+    input.dataset.row = i;
+    input.oninput = () => updateMarksPercent(row, input);
+    obtainedCell.appendChild(input);
+
+    const pctCell = row.insertCell(3);
+    pctCell.id = `marksPct_${i}`;
+    pctCell.textContent = "0%";
+    pctCell.style.cssText = "font-weight:600;color:#4e73df;";
+  });
+}
+
+function updateMarksPercent(row, input){
+  const val = Math.min(100, Math.max(0, parseFloat(input.value) || 0));
+  const idx = input.dataset.row;
+  const pctCell = document.getElementById(`marksPct_${idx}`);
+  if(pctCell){
+    const pct = val;
+    pctCell.textContent = pct + "%";
+    pctCell.style.color = pct >= 75 ? "#1cc88a" : pct >= 40 ? "#f6c23e" : "#e74a3b";
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   TIMETABLE
+───────────────────────────────────────────────────────────────── */
+document.addEventListener("DOMContentLoaded", () => {
+  const daysInput   = document.getElementById("days");
+  const unitsPerDay = document.getElementById("unitsPerDay");
+
+  function refreshUnitsPerDay(){
+    const d = Math.max(1, parseInt(daysInput.value) || 1);
+    unitsPerDay.value = Math.ceil(TOTAL_UNITS / d);
+  }
+
+  daysInput.addEventListener("input", refreshUnitsPerDay);
+  refreshUnitsPerDay();
+  loadHistory();
+  renderSessions();   // init copilot
+  renderMessages();
+  show('upload');
+});
+
+function generateTimetable(){
+  if(topicsList.length === 0) return alert("Please upload and process a syllabus PDF first.");
+
+  const days   = Math.max(1, parseInt(document.getElementById("days").value) || 36);
+  const units  = topicsList.slice(0, TOTAL_UNITS);
+  const base   = Math.floor(units.length / days);
+  const extras = units.length % days;
+
+  let idx = 0;
+  timetableData = [];
+
+  for(let d = 1; d <= days && idx < units.length; d++){
+    const count    = base + (d <= extras ? 1 : 0);
+    const dayUnits = units.slice(idx, idx + count);
+    idx += count;
+    if(dayUnits.length > 0) timetableData.push({ day:d, topics:dayUnits });
+  }
+
+  renderTimetableFromData();
+}
+
+function renderTimetableFromData(){
+  const table = document.getElementById("timetableTable");
+  if(!table) return;
+  table.innerHTML = "<tr><th>Day</th><th>#</th><th>Study Unit</th></tr>";
+
+  timetableData.forEach(day => {
+    day.topics.forEach((topic, i) => {
+      const row = table.insertRow();
+      if(topic.toLowerCase().startsWith("revision")) row.classList.add("revision-row");
+
+      if(i === 0){
+        const dayCell               = row.insertCell(0);
+        dayCell.innerText           = "Day " + day.day;
+        dayCell.rowSpan             = day.topics.length;
+        dayCell.style.fontWeight    = "bold";
+        dayCell.style.verticalAlign = "middle";
+        dayCell.style.textAlign     = "center";
+      }
+
+      row.insertCell(i === 0 ? 1 : 0).innerText = i + 1;
+      row.insertCell(i === 0 ? 2 : 1).innerText = topic;
+    });
+  });
+
+  const total = timetableData.reduce((s, d) => s + d.topics.length, 0);
+  const prev  = table.nextSibling;
+  if(prev && prev.tagName === 'P') prev.remove();
+  const info  = document.createElement("p");
+  info.style.cssText = "margin-top:8px;color:#4e73df;font-weight:500;";
+  info.innerHTML = `<strong>${total} study units</strong> scheduled across <strong>${timetableData.length} days</strong>.`;
+  table.after(info);
+}
+
+function updateProgress(){
+  const all     = document.querySelectorAll("#topicsTable input[type=checkbox]");
+  const checked = document.querySelectorAll("#topicsTable input[type=checkbox]:checked");
+  const percent = all.length ? Math.round((checked.length / all.length) * 100) : 0;
+  document.getElementById("progressFill").style.width = percent + "%";
+  document.getElementById("progressText").innerText   = percent + "% Completed";
+  renderCompletedTopics();
+}
+
+function renderCompletedTopics(){
+  const rows    = document.querySelectorAll("#topicsTable tr");
+  const list    = document.getElementById("completedTopicsList");
+  const noMsg   = document.getElementById("noCompletedMsg");
+  const countEl = document.getElementById("completedTopicsCount");
+  if(!list) return;
+
+  const completed = [];
+  rows.forEach(row => {
+    const cb = row.querySelector("input[type=checkbox]");
+    if(cb && cb.checked){
+      const cells = row.querySelectorAll("td");
+      if(cells.length >= 2) completed.push(cells[1].innerText);
+    }
+  });
+
+  list.innerHTML = "";
+  if(completed.length === 0){
+    noMsg.style.display   = "block";
+    countEl.textContent   = "";
+  } else {
+    noMsg.style.display   = "none";
+    countEl.textContent   = `${completed.length} of ${topicsList.length} topics completed`;
+    completed.forEach(t => {
+      const li = document.createElement("li");
+      li.textContent = t;
+      li.style.cssText = "color:var(--text);";
+      list.appendChild(li);
+    });
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   COPILOT PANEL
+═══════════════════════════════════════════════════════════════ */
+
+/* ── Toggle collapse ───────────────────────────────────────────── */
+function toggleCopilot(){
+  isCopilotOpen = !isCopilotOpen;
+  const panel  = document.getElementById("copilotPanel");
+  const toggle = document.getElementById("cpToggle");
+  panel.classList.toggle("collapsed", !isCopilotOpen);
+  toggle.textContent = isCopilotOpen ? "◀" : "▶";
+}
+
+/* ── Sessions ──────────────────────────────────────────────────── */
+function renderSessions(){
+  const bar = document.getElementById("cpSessions");
+  if(!bar) return;
+  bar.innerHTML = "";
+  sessions.forEach((s, i) => {
+    const tab       = document.createElement("button");
+    tab.className   = "cp-tab" + (i === activeSession ? " active" : "");
+    tab.textContent = s.name;
+    tab.onclick     = () => switchSession(i);
+    bar.appendChild(tab);
+  });
+  const newBtn       = document.createElement("button");
+  newBtn.className   = "cp-new-tab";
+  newBtn.textContent = "+ New";
+  newBtn.onclick     = newSession;
+  bar.appendChild(newBtn);
+}
+
+function switchSession(i){
+  activeSession = i;
+  renderSessions();
+  renderMessages();
+}
+
+function newSession(){
+  const id = sessions.length + 1;
+  sessions.push({ id, name:`Session ${id}`, messages:[] });
+  activeSession = sessions.length - 1;
+  renderSessions();
+  renderMessages();
+}
+
+function clearChat(){
+  sessions[activeSession].messages = [];
+  renderMessages();
+}
+
+/* ── Render messages ───────────────────────────────────────────── */
+function renderMessages(){
+  const container = document.getElementById("cpMessages");
+  if(!container) return;
+  container.innerHTML = "";
+
+  const msgs = sessions[activeSession].messages;
+
+  if(msgs.length === 0){
+    container.innerHTML = `
+      <div class="cp-welcome">
+        <h4>// Study Copilot</h4>
+        Ask me anything about your syllabus, timetable, or study strategy.
+        I'm fully aware of your loaded topics.
+        <div class="cp-suggestions">
+          <button class="cp-chip" onclick="quickAsk('How should I prioritize my 36 study units?')">How should I prioritize my 36 study units?</button>
+          <button class="cp-chip" onclick="quickAsk('Give me memory techniques for my topics.')">Give me memory techniques for my topics.</button>
+          <button class="cp-chip" onclick="quickAsk('What is the best daily study routine?')">What is the best daily study routine?</button>
+          <button class="cp-chip" onclick="quickAsk('Summarize my current syllabus topics.')">Summarize my current syllabus topics.</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  msgs.forEach(m => appendBubble(m.role, m.content, false));
+  scrollToBottom();
+}
+
+function appendBubble(role, content, animate = true){
+  const container = document.getElementById("cpMessages");
+  const welcome   = container.querySelector(".cp-welcome");
+  if(welcome) welcome.remove();
+
+  const wrap = document.createElement("div");
+  wrap.className = `cp-msg ${role}`;
+  if(!animate) wrap.style.animation = "none";
+
+  const label  = document.createElement("div");
+  label.className = "cp-msg-label";
+  const av     = document.createElement("span");
+  av.className = "cp-avatar";
+  av.textContent = role === "user" ? "U" : "AI";
+  label.appendChild(av);
+  label.appendChild(document.createTextNode(role === "user" ? "You" : "Copilot"));
+
+  const bubble = document.createElement("div");
+  bubble.className   = "cp-bubble";
+  bubble.textContent = content;
+
+  wrap.appendChild(label);
+  wrap.appendChild(bubble);
+  container.appendChild(wrap);
+
+  if(animate) scrollToBottom();
+  return wrap;
+}
+
+function addSystemNote(text){
+  const container = document.getElementById("cpMessages");
+  if(!container) return;
+  const note = document.createElement("div");
+  note.className   = "cp-system-note";
+  note.textContent = text;
+  container.appendChild(note);
+  scrollToBottom();
+}
+
+function showTyping(){
+  const container = document.getElementById("cpMessages");
+  const wrap = document.createElement("div");
+  wrap.className = "cp-msg ai cp-typing";
+  wrap.id = "cpTyping";
+  wrap.innerHTML = `
+    <div class="cp-msg-label"><span class="cp-avatar" style="background:#1cc88a;color:#0a0a0a;">AI</span>Copilot</div>
+    <div class="cp-bubble">
+      <div class="cp-dot-bounce"></div>
+      <div class="cp-dot-bounce"></div>
+      <div class="cp-dot-bounce"></div>
+    </div>`;
+  container.appendChild(wrap);
+  scrollToBottom();
+}
+
+function removeTyping(){
+  const el = document.getElementById("cpTyping");
+  if(el) el.remove();
+}
+
+function scrollToBottom(){
+  const c = document.getElementById("cpMessages");
+  if(c) c.scrollTop = c.scrollHeight;
+}
+
+/* ── Input helpers ─────────────────────────────────────────────── */
+function updateCharCount(){
+  const ta  = document.getElementById("cpInput");
+  const cnt = document.getElementById("cpCharCount");
+  if(ta && cnt) cnt.textContent = `${ta.value.length} / 500`;
+}
+
+function handleCpKey(e){
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function quickAsk(text){
+  const inp = document.getElementById("cpInput");
+  if(inp){ inp.value = text; }
+  sendMessage();
+}
+
+/* ── Send via FastAPI backend proxy (/chat) ────────────────────────
+   The browser cannot call api.anthropic.com directly (CORS block).
+   We send messages to our own FastAPI backend instead, which forwards
+   them to Anthropic server-side and returns the reply.
+──────────────────────────────────────────────────────────────────── */
+async function sendMessage(){
+  const input = document.getElementById("cpInput");
+  const text  = input.value.trim();
+  if(!text || isAITyping) return;
+
+  // Save & render user message
+  sessions[activeSession].messages.push({ role:"user", content:text });
+  appendBubble("user", text);
+  input.value = "";
+  updateCharCount();
+
+  // Lock UI while waiting
+  isAITyping = true;
+  document.getElementById("cpSendBtn").disabled = true;
+  showTyping();
+
+  // System prompt — inject current syllabus so AI knows the student's topics
+  const syllabusCtx = topicsList.length > 0
+    ? `The student's syllabus has these 36 study units:\n${topicsList.map((t,i) => `${i+1}. ${t}`).join("\n")}`
+    : "No syllabus has been uploaded yet.";
+
+  const systemPrompt = `You are a smart, concise Study Copilot embedded in an AI Study Planner.
+Help the student understand their syllabus, plan timetables, and study effectively.
+Be practical, encouraging, and keep answers under 200 words unless a detailed breakdown is needed.
+
+${syllabusCtx}`;
+
+  // Full conversation history for multi-turn context
+  const apiMessages = sessions[activeSession].messages.map(m => ({
+    role:    m.role === "user" ? "user" : "assistant",
+    content: m.content
+  }));
+
+  try {
+    // ✅ Call our FastAPI /chat proxy — NOT Anthropic directly
+    const res = await fetch("http://127.0.0.1:8000/chat", {
+      method:  "POST",
+      headers: { "Content-Type": "application/json" },
+      body:    JSON.stringify({
+        system:   systemPrompt,
+        messages: apiMessages
+      })
+    });
+
+    if(!res.ok){
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.detail || `Server error ${res.status}`);
+    }
+
+    const data  = await res.json();
+    const reply = data.reply || "Sorry, I couldn't get a response.";
+
+    removeTyping();
+    sessions[activeSession].messages.push({ role:"assistant", content:reply });
+    appendBubble("ai", reply);
+
+  } catch(err) {
+    removeTyping();
+    appendBubble("ai",
+      `⚠️ ${err.message || "Could not reach the backend."}\n\n` +
+      `Make sure:\n1. FastAPI is running (uvicorn main:app --reload)\n2. Your API key is set in main.py`
+    );
+  }
+
+  isAITyping = false;
+  document.getElementById("cpSendBtn").disabled = false;
+}
+</script>
+
+</body>
+</html>
