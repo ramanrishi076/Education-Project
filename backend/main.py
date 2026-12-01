@@ -1,7 +1,7 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException
+from fastapi import FastAPI, UploadFile, File, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from typing import List
+from typing import List, Optional
 import shutil
 import os
 import fitz
@@ -10,10 +10,13 @@ import httpx                  # pip install httpx
 
 app = FastAPI()
 
+_origins_env = os.getenv("ALLOWED_ORIGINS", "*").strip()
+ALLOWED_ORIGINS = ["*"] if _origins_env == "*" else [o.strip() for o in _origins_env.split(",") if o.strip()]
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=ALLOWED_ORIGINS,
+    allow_credentials=ALLOWED_ORIGINS != ["*"],
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -23,8 +26,21 @@ TEXT_FOLDER   = "text_files"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(TEXT_FOLDER,   exist_ok=True)
 
+
+def _client_dir(base_folder: str, client_id: Optional[str]) -> str:
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", client_id or "")[:64] or "default"
+    path = os.path.join(base_folder, safe_id)
+    os.makedirs(path, exist_ok=True)
+    return path
+
 # ── Put your Anthropic API key here ──────────────────────────────
-client = Anthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
 # ─────────────────────────────────────────────────────────────────
 
 
@@ -143,24 +159,34 @@ def clean_topic_split(text):
 # Upload + Process
 # ==============================
 @app.post("/upload")
-async def upload_file(file: UploadFile = File(...)):
-    file_path = os.path.join(UPLOAD_FOLDER, file.filename)
+async def upload_file(
+    file: UploadFile = File(...),
+    x_client_id: Optional[str] = Header(default=None, alias="X-Client-Id"),
+):
+    safe_name = os.path.basename(file.filename or "")
+    if not safe_name.lower().endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="Only PDF files are supported.")
+
+    upload_dir = _client_dir(UPLOAD_FOLDER, x_client_id)
+    text_dir   = _client_dir(TEXT_FOLDER, x_client_id)
+
+    file_path = os.path.join(upload_dir, safe_name)
 
     with open(file_path, "wb") as buffer:
         shutil.copyfileobj(file.file, buffer)
 
     extracted_text = extract_text_from_pdf(file_path)
 
-    txt_filename = file.filename.replace(".pdf", ".txt")
-    txt_path     = os.path.join(TEXT_FOLDER, txt_filename)
+    txt_filename = os.path.splitext(safe_name)[0] + ".txt"
+    txt_path     = os.path.join(text_dir, txt_filename)
     with open(txt_path, "w", encoding="utf-8") as f:
         f.write(extracted_text)
 
     topics = clean_topic_split(extracted_text)
 
     return {
-        "filename":         file.filename,
-        "saved_text_file":  txt_filename,
+        "filename":          safe_name,
+        "saved_text_file":   txt_filename,
         "structured_topics": topics
     }
 
@@ -213,3 +239,33 @@ async def chat(req: ChatRequest):
     data  = response.json()
     reply = "".join(block.get("text", "") for block in data.get("content", []))
     return {"reply": reply}
+
+
+# ==============================
+# Clear History  →  DELETE /history
+# Permanently deletes all files from uploads/ and text_files/.
+# ==============================
+def _clear_folder(folder: str) -> int:
+    deleted = 0
+    if not os.path.isdir(folder):
+        return deleted
+    for name in os.listdir(folder):
+        path = os.path.join(folder, name)
+        if os.path.isfile(path) or os.path.islink(path):
+            os.remove(path)
+            deleted += 1
+        elif os.path.isdir(path):
+            shutil.rmtree(path)
+            deleted += 1
+    return deleted
+
+
+@app.delete("/history")
+def clear_history(x_client_id: Optional[str] = Header(default=None, alias="X-Client-Id")):
+    deleted_uploads = _clear_folder(_client_dir(UPLOAD_FOLDER, x_client_id))
+    deleted_text_files = _clear_folder(_client_dir(TEXT_FOLDER, x_client_id))
+    return {
+        "deleted_uploads": deleted_uploads,
+        "deleted_text_files": deleted_text_files,
+        "message": "All uploaded files and generated text files deleted permanently.",
+    }

@@ -1,977 +1,2503 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
+
 <head>
-<meta charset="UTF-8">
-<title>AI Study Planner Pro+</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <title>AI Study Planner Pro+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    rel="stylesheet">
 
-<style>
-/* ── Base tokens ───────────────────────────────────────────────── */
-:root {
-    --primary:#4e73df;
-    --bg:#f8f9fc;
-    --card:#fff;
-    --text:#333;
-    --border:#e0e4ef;
+  <style>
+    /* ── Design Tokens (Default: Violet & Emerald) ─────────────────── */
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4338ca;
+      --primary-soft: rgba(99, 102, 241, 0.13);
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f6c23e;
+      --danger: #e74a3b;
+      --bg: #f4f5fb;
+      --card: #ffffff;
+      --card-alt: #f8f9ff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+      --radius: 14px;
 
-    /* Copilot */
-    --cp-bg:#1a1a2e;
-    --cp-header:#16213e;
-    --cp-input-bg:#0f3460;
-    --cp-accent:#4e73df;
-    --cp-msg-user:#1e3a5f;
-    --cp-msg-ai:#1a2a1a;
-    --cp-text:#e8eaf6;
-    --cp-muted:#8892b0;
-    --cp-border:#2a2a4a;
-    --cp-width:300px;
-}
+      /* Sidebar */
+      --sb-bg: linear-gradient(180deg, #4f46e5 0%, #312e81 100%);
 
-body.dark {
-    --bg:#1e1e2f;
-    --card:#2c2c3c;
-    --text:#f5f5f5;
-    --border:#3a3a5a;
-}
+      /* Copilot */
+      --cp-bg: #121124;
+      --cp-header: #181632;
+      --cp-input-bg: #201e40;
+      --cp-accent: #6366f1;
+      --cp-msg-user: #262252;
+      --cp-msg-ai: #122923;
+      --cp-text: #eef0ff;
+      --cp-muted: #9498c0;
+      --cp-border: #2c2952;
+      --cp-width: 315px;
+    }
 
-*, *::before, *::after { box-sizing: border-box; }
+    /* Oceanic Teal */
+    [data-theme="ocean"] {
+      --primary: #0ea5e9;
+      --primary-dark: #0369a1;
+      --primary-soft: rgba(14, 165, 233, 0.13);
+      --accent: #14b8a6;
+      --accent-dark: #0f766e;
+      --accent-soft: rgba(20, 184, 166, 0.14);
+      --bg: #f0f7fb;
+      --card-alt: #f5fbff;
+      --sb-bg: linear-gradient(180deg, #0284c7 0%, #0c4a6e 100%);
+      --cp-bg: #0c1926;
+      --cp-header: #102233;
+      --cp-input-bg: #152d44;
+      --cp-accent: #0ea5e9;
+      --cp-msg-user: #143654;
+      --cp-msg-ai: #0e2a29;
+      --cp-border: #1e3a54;
+    }
 
-body {
-    margin:0;
-    font-family: Segoe UI, sans-serif;
-    background:var(--bg);
-    color:var(--text);
-    display:flex;
-    height:100vh;
-    overflow:hidden;
-    transition:background 0.3s, color 0.3s;
-}
+    /* Rose & Sunset */
+    [data-theme="rose"] {
+      --primary: #e11d48;
+      --primary-dark: #9f1239;
+      --primary-soft: rgba(225, 29, 72, 0.12);
+      --accent: #f59e0b;
+      --accent-dark: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.15);
+      --bg: #fdf4f6;
+      --card-alt: #fff7f9;
+      --sb-bg: linear-gradient(180deg, #be123c 0%, #701a38 100%);
+      --cp-bg: #1d1018;
+      --cp-header: #261420;
+      --cp-input-bg: #331b2b;
+      --cp-accent: #e11d48;
+      --cp-msg-user: #421d32;
+      --cp-msg-ai: #2b2113;
+      --cp-border: #3d2233;
+    }
 
-/* ── Left nav ──────────────────────────────────────────────────── */
-.sidebar {
-    width:220px;
-    min-width:220px;
-    background:var(--primary);
-    color:white;
-    padding:20px;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    gap:4px;
-}
+    /* Forest Sage */
+    [data-theme="forest"] {
+      --primary: #059669;
+      --primary-dark: #065f46;
+      --primary-soft: rgba(5, 150, 105, 0.13);
+      --accent: #84cc16;
+      --accent-dark: #4d7c0f;
+      --accent-soft: rgba(132, 204, 22, 0.15);
+      --bg: #f2f8f5;
+      --card-alt: #f6fcf9;
+      --sb-bg: linear-gradient(180deg, #047857 0%, #064e3b 100%);
+      --cp-bg: #0d1c17;
+      --cp-header: #12261f;
+      --cp-input-bg: #18332a;
+      --cp-accent: #059669;
+      --cp-msg-user: #173b2f;
+      --cp-msg-ai: #1f2e14;
+      --cp-border: #214237;
+    }
 
-.sidebar h2 { margin:0 0 14px; font-size:1.05rem; }
+    /* Midnight Amber */
+    [data-theme="amber"] {
+      --primary: #d97706;
+      --primary-dark: #92400e;
+      --primary-soft: rgba(217, 119, 6, 0.13);
+      --accent: #0d9488;
+      --accent-dark: #0f766e;
+      --accent-soft: rgba(13, 148, 136, 0.14);
+      --bg: #fbf8f3;
+      --card-alt: #fffbf5;
+      --sb-bg: linear-gradient(180deg, #b45309 0%, #451a03 100%);
+      --cp-bg: #1a1510;
+      --cp-header: #241c14;
+      --cp-input-bg: #2e241a;
+      --cp-accent: #d97706;
+      --cp-msg-user: #3b2b18;
+      --cp-msg-ai: #112926;
+      --cp-border: #3b2f22;
+    }
 
-.sidebar button {
-    width:100%;
-    margin:4px 0;
-    padding:10px;
-    border:none;
-    border-radius:5px;
-    cursor:pointer;
-    background:rgba(255,255,255,0.12);
-    color:white;
-    font-family:inherit;
-    font-size:0.88rem;
-    text-align:left;
-    transition:background 0.2s;
-}
-.sidebar button:hover { background:rgba(255,255,255,0.25); }
-.sidebar button.active { background:rgba(255,255,255,0.32); font-weight:600; }
+    body.dark {
+      --bg: #0f1320;
+      --card: #181e30;
+      --card-alt: #1e263d;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #29324d;
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+      --sb-bg: linear-gradient(180deg, #1b2238 0%, #111626 100%);
+    }
 
-/* ── Main area ─────────────────────────────────────────────────── */
-.main {
-    flex:1;
-    padding:30px;
-    overflow-y:auto;
-    min-width:0;
-}
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
 
-.card {
-    background:var(--card);
-    padding:20px;
-    border-radius:10px;
-    margin-bottom:20px;
-    box-shadow:0 5px 15px rgba(0,0,0,0.05);
-    border:1px solid var(--border);
-}
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
 
-table { width:100%; border-collapse:collapse; margin-top:10px; }
-th, td { padding:8px; border:1px solid #ddd; vertical-align:top; }
-th { background:#4e73df; color:white; }
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
 
-.progress-bar { width:100%; background:#ddd; border-radius:5px; }
-.progress-fill { height:15px; background:#1cc88a; border-radius:5px; width:0%; transition:width 0.4s; }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
 
-.calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
-.calendar div { padding:10px; text-align:center; border-radius:5px; background:var(--card); }
-.highlight { background:#1cc88a !important; color:white; }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 99px;
+    }
 
-.revision-row td { background:#fff8e1; font-style:italic; color:#b8860b; }
-body.dark .revision-row td { background:#3a3000; color:#ffd54f; }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(148, 163, 184, 0.55);
+    }
 
-#topicCount { font-weight:bold; color:var(--primary); margin-top:8px; display:block; }
+    /* ── Left Sidebar ──────────────────────────────────────────────── */
+    .sidebar {
+      width: 230px;
+      min-width: 230px;
+      background: var(--sb-bg);
+      color: #fff;
+      padding: 22px 16px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 4px 0 20px rgba(15, 23, 42, 0.08);
+      z-index: 10;
+    }
 
-/* ══════════════════════════════════════════════════════════════
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      margin-bottom: 10px;
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(28, 200, 138, 0.22);
+      color: #6ee7b7;
+      border: 1px solid rgba(28, 200, 138, 0.4);
+    }
+
+    .nav-btn {
+      width: 100%;
+      padding: 11px 13px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.78);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s, color 0.2s, transform 0.15s;
+    }
+
+    .nav-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      transform: translateX(3px);
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .theme-picker {
+      margin-top: auto;
+      padding: 10px 8px 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .theme-picker-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s, box-shadow 0.2s;
+      padding: 0;
+    }
+
+    .theme-swatch:hover {
+      transform: scale(1.15);
+    }
+
+    .theme-swatch.active {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+      transform: scale(1.1);
+    }
+
+    .dark-toggle-btn {
+      margin-top: 6px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .dark-toggle-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: none;
+    }
+
+    /* ── Main Area & Top Stats ─────────────────────────────────────── */
+    .main {
+      flex: 1;
+      padding: 26px 32px;
+      overflow-y: auto;
+      min-width: 0;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .page-title h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .page-title p {
+      margin: 4px 0 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(130px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    /* ── Sections & Cards ──────────────────────────────────────────── */
+    .section {
+      animation: sectionFade 0.25s ease;
+    }
+
+    @keyframes sectionFade {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--card);
+      padding: 22px 24px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      transition: box-shadow 0.25s;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-md);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h3,
+    .card h3,
+    .card h4 {
+      margin: 0;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card h4 {
+      margin: 22px 0 10px;
+      font-size: 1rem;
+    }
+
+    /* ── Upload Dropzone & Buttons ─────────────────────────────────── */
+    .upload-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--card-alt);
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      margin: 12px 0 8px;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+
+    .upload-bar.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 4px rgba(78, 115, 223, 0.12);
+    }
+
+    .file-input-hidden {
+      display: none;
+    }
+
+    .file-picker-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .btn-choose-file {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid rgba(78, 115, 223, 0.32);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .btn-choose-file:hover {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(78, 115, 223, 0.28);
+    }
+
+    .btn-choose-file:active {
+      transform: scale(0.97);
+    }
+
+    body.dark .btn-choose-file {
+      color: #8faeff;
+    }
+
+    body.dark .btn-choose-file:hover {
+      color: #fff;
+    }
+
+    .file-name-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      max-width: 280px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .btn-primary,
+    .btn-process {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 12px var(--primary-soft);
+      transition: transform 0.15s, box-shadow 0.2s, filter 0.2s, opacity 0.2s;
+    }
+
+    .btn-primary:hover,
+    .btn-process:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(78, 115, 223, 0.36);
+    }
+
+    .btn-primary:active,
+    .btn-process:active {
+      transform: scale(0.97);
+    }
+
+    .btn-process:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-danger {
+      padding: 8px 15px;
+      background: rgba(231, 74, 59, 0.12);
+      color: var(--danger);
+      border: 1px solid rgba(231, 74, 59, 0.3);
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    /* ── Filter & Search Toolbar ───────────────────────────────────── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+
+    .search-input,
+    .filter-select,
+    .num-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 190px;
+    }
+
+    .search-input:focus,
+    .filter-select:focus,
+    .num-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.14);
+    }
+
+    #topicCount {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: var(--accent);
+      margin-top: 8px;
+      display: block;
+    }
+
+    /* ── Tables ────────────────────────────────────────────────────── */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      padding: 11px 13px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+      text-align: left;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    th {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    tbody tr {
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover {
+      background: var(--card-alt);
+    }
+
+    tr.completed-row td:nth-child(2) {
+      text-decoration: line-through;
+      color: var(--text-muted);
+      opacity: 0.72;
+    }
+
+    .revision-row td {
+      background: rgba(246, 194, 62, 0.12);
+      font-style: italic;
+      color: #b45309;
+    }
+
+    body.dark .revision-row td {
+      background: rgba(246, 194, 62, 0.1);
+      color: #fcd34d;
+    }
+
+    .priority-select {
+      padding: 5px 10px;
+      border-radius: 99px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid transparent;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .priority-High {
+      background: rgba(231, 74, 59, 0.14);
+      color: #e74a3b;
+      border-color: rgba(231, 74, 59, 0.25);
+    }
+
+    .priority-Medium {
+      background: rgba(246, 194, 62, 0.18);
+      color: #d97706;
+      border-color: rgba(246, 194, 62, 0.35);
+    }
+
+    .priority-Low {
+      background: rgba(28, 200, 138, 0.16);
+      color: #059669;
+      border-color: rgba(28, 200, 138, 0.3);
+    }
+
+    body.dark .priority-Medium {
+      color: #fbbf24;
+    }
+
+    body.dark .priority-Low {
+      color: #34d399;
+    }
+
+    .topic-checkbox {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* ── Progress & Calendar ───────────────────────────────────────── */
+    .progress-bar {
+      width: 100%;
+      height: 14px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .calendar-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .calendar-weekdays,
+    .calendar {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+    }
+
+    .calendar-weekdays div {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding-bottom: 4px;
+    }
+
+    .cal-cell {
+      padding: 12px 8px;
+      text-align: center;
+      border-radius: 10px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
+      font-weight: 500;
+      transition: transform 0.15s, border-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-height: 62px;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+    }
+
+    .cal-cell:not(.empty):hover {
+      transform: translateY(-2px);
+      border-color: var(--primary);
+    }
+
+    .cal-cell.today {
+      border: 2px solid var(--primary);
+      font-weight: 700;
+    }
+
+    .cal-cell.highlight {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .cal-tag {
+      font-size: 0.68rem;
+      opacity: 0.9;
+      font-weight: 600;
+    }
+
+    /* ── History List ──────────────────────────────────────────────── */
+    .history-grid {
+      display: grid;
+      gap: 10px;
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .history-item:hover {
+      border-color: var(--primary);
+      transform: translateX(3px);
+    }
+
+    .history-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* ── Toast Notifications ───────────────────────────────────────── */
+    .toast-container {
+      position: fixed;
+      bottom: 22px;
+      left: 250px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 999;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.22);
+      border-left: 4px solid var(--accent);
+      animation: toastIn 0.25s ease;
+    }
+
+    .toast.error {
+      border-left-color: var(--danger);
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ══════════════════════════════════════════════════════════════
    COPILOT PANEL
 ══════════════════════════════════════════════════════════════ */
-.copilot-panel {
-    width:var(--cp-width);
-    min-width:var(--cp-width);
-    background:var(--cp-bg);
-    display:flex;
-    flex-direction:column;
-    border-left:1px solid var(--cp-border);
-    position:relative;
-    transition:width 0.25s, min-width 0.25s;
-    overflow:hidden;
-}
+    .copilot-panel {
+      width: var(--cp-width);
+      min-width: var(--cp-width);
+      background: var(--cp-bg);
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--cp-border);
+      position: relative;
+      transition: width 0.25s, min-width 0.25s;
+      overflow: hidden;
+    }
 
-.copilot-panel.collapsed {
-    width:38px;
-    min-width:38px;
-}
+    .copilot-panel.collapsed {
+      width: 38px;
+      min-width: 38px;
+    }
 
-/* Collapse tab on left edge of panel */
-.cp-toggle {
-    position:absolute;
-    left:-13px;
-    top:50%;
-    transform:translateY(-50%);
-    width:13px;
-    height:48px;
-    background:var(--cp-bg);
-    border:1px solid var(--cp-border);
-    border-right:none;
-    border-radius:6px 0 0 6px;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    color:var(--cp-muted);
-    font-size:9px;
-    z-index:20;
-    user-select:none;
-}
+    .cp-toggle {
+      position: absolute;
+      left: -13px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 13px;
+      height: 48px;
+      background: var(--cp-bg);
+      border: 1px solid var(--cp-border);
+      border-right: none;
+      border-radius: 6px 0 0 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cp-muted);
+      font-size: 9px;
+      z-index: 20;
+      user-select: none;
+    }
 
-/* Header */
-.cp-header {
-    background:var(--cp-header);
-    padding:11px 13px;
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    border-bottom:1px solid var(--cp-border);
-    white-space:nowrap;
-    flex-shrink:0;
-}
+    .cp-header {
+      background: var(--cp-header);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--cp-border);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-.cp-header-title {
-    display:flex;
-    align-items:center;
-    gap:7px;
-    color:var(--cp-text);
-    font-size:0.82rem;
-    font-weight:600;
-    font-family:'JetBrains Mono', monospace;
-}
+    .cp-header-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cp-text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-.cp-dot {
-    width:7px; height:7px;
-    background:#1cc88a;
-    border-radius:50%;
-    animation:cpPulse 2s ease-in-out infinite;
-}
+    .cp-dot {
+      width: 7px;
+      height: 7px;
+      background: #1cc88a;
+      border-radius: 50%;
+      animation: cpPulse 2s ease-in-out infinite;
+    }
 
-@keyframes cpPulse {
-    0%,100% { opacity:1; transform:scale(1); }
-    50%      { opacity:0.45; transform:scale(0.75); }
-}
+    @keyframes cpPulse {
 
-.cp-header-btns { display:flex; gap:5px; }
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
 
-.cp-icon-btn {
-    background:none;
-    border:none;
-    color:var(--cp-muted);
-    cursor:pointer;
-    font-size:13px;
-    padding:3px 5px;
-    border-radius:4px;
-    transition:color 0.2s, background 0.2s;
-}
-.cp-icon-btn:hover { color:var(--cp-text); background:rgba(255,255,255,0.08); }
+      50% {
+        opacity: 0.45;
+        transform: scale(0.75);
+      }
+    }
 
-/* Session tabs */
-.cp-sessions {
-    background:var(--cp-header);
-    padding:5px 8px;
-    display:flex;
-    gap:5px;
-    border-bottom:1px solid var(--cp-border);
-    overflow-x:auto;
-    white-space:nowrap;
-    flex-shrink:0;
-}
-.cp-sessions::-webkit-scrollbar { height:2px; }
-.cp-sessions::-webkit-scrollbar-thumb { background:var(--cp-border); }
+    .cp-header-btns {
+      display: flex;
+      gap: 5px;
+    }
 
-.cp-tab {
-    padding:3px 10px;
-    border-radius:4px;
-    font-size:0.72rem;
-    color:var(--cp-muted);
-    cursor:pointer;
-    border:1px solid transparent;
-    background:none;
-    font-family:'JetBrains Mono', monospace;
-    transition:all 0.18s;
-}
-.cp-tab.active { background:var(--cp-accent); color:white; border-color:var(--cp-accent); }
-.cp-tab:hover:not(.active) { border-color:var(--cp-border); color:var(--cp-text); }
+    .cp-icon-btn {
+      background: none;
+      border: none;
+      color: var(--cp-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      transition: color 0.2s, background 0.2s;
+    }
 
-.cp-new-tab {
-    padding:3px 8px;
-    border-radius:4px;
-    font-size:0.72rem;
-    color:var(--cp-muted);
-    cursor:pointer;
-    background:none;
-    border:1px dashed var(--cp-border);
-    font-family:inherit;
-    transition:all 0.18s;
-}
-.cp-new-tab:hover { color:var(--cp-text); border-color:var(--cp-muted); }
+    .cp-icon-btn:hover {
+      color: var(--cp-text);
+      background: rgba(255, 255, 255, 0.08);
+    }
 
-/* Messages */
-.cp-messages {
-    flex:1;
-    overflow-y:auto;
-    padding:12px 11px;
-    display:flex;
-    flex-direction:column;
-    gap:11px;
-    scroll-behavior:smooth;
-}
-.cp-messages::-webkit-scrollbar { width:3px; }
-.cp-messages::-webkit-scrollbar-thumb { background:var(--cp-border); border-radius:2px; }
+    .cp-sessions {
+      background: var(--cp-header);
+      padding: 6px 8px;
+      display: flex;
+      gap: 5px;
+      border-bottom: 1px solid var(--cp-border);
+      overflow-x: auto;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
 
-/* Welcome card */
-.cp-welcome {
-    background:rgba(78,115,223,0.1);
-    border:1px solid rgba(78,115,223,0.25);
-    border-radius:8px;
-    padding:13px;
-    color:var(--cp-text);
-    font-size:0.8rem;
-    line-height:1.5;
-}
-.cp-welcome h4 {
-    margin:0 0 7px;
-    font-size:0.85rem;
-    color:#7ba7ff;
-    font-family:'JetBrains Mono', monospace;
-}
+    .cp-tab {
+      padding: 4px 10px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      color: var(--cp-muted);
+      cursor: pointer;
+      border: 1px solid transparent;
+      background: none;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
 
-.cp-suggestions { display:flex; flex-direction:column; gap:5px; margin-top:9px; }
+    .cp-tab.active {
+      background: var(--cp-accent);
+      color: #fff;
+      border-color: var(--cp-accent);
+    }
 
-.cp-chip {
-    background:rgba(78,115,223,0.15);
-    border:1px solid rgba(78,115,223,0.3);
-    border-radius:6px;
-    padding:6px 9px;
-    font-size:0.76rem;
-    color:#a0bcff;
-    cursor:pointer;
-    text-align:left;
-    font-family:inherit;
-    width:100%;
-    transition:all 0.18s;
-}
-.cp-chip:hover { background:rgba(78,115,223,0.3); color:white; }
+    .cp-tab:hover:not(.active) {
+      border-color: var(--cp-border);
+      color: var(--cp-text);
+    }
 
-/* Message bubbles */
-.cp-msg {
-    display:flex;
-    flex-direction:column;
-    gap:3px;
-    animation:msgIn 0.22s ease;
-}
+    .cp-tab-name {
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-@keyframes msgIn {
-    from { opacity:0; transform:translateY(5px); }
-    to   { opacity:1; transform:translateY(0); }
-}
+    .cp-tab-rename {
+      width: 90px;
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      border-radius: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 1px 4px;
+      outline: none;
+    }
 
-.cp-msg-label {
-    font-size:0.66rem;
-    font-family:'JetBrains Mono', monospace;
-    color:var(--cp-muted);
-    text-transform:uppercase;
-    letter-spacing:0.05em;
-    display:flex;
-    align-items:center;
-    gap:5px;
-}
+    /* Right-click context menu for sessions (ChatGPT-style popover) */
+    .cp-context-menu {
+      position: fixed;
+      z-index: 1000;
+      min-width: 185px;
+      background: #2b2b2e;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      animation: msgIn 0.12s ease;
+      backdrop-filter: blur(12px);
+    }
 
-.cp-avatar {
-    width:15px; height:15px;
-    border-radius:50%;
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    font-size:8px;
-    font-weight:700;
-}
-.cp-msg.user .cp-avatar { background:var(--cp-accent); color:white; }
-.cp-msg.ai   .cp-avatar { background:#1cc88a; color:#0a0a0a; }
+    .cp-context-item {
+      width: 100%;
+      background: none;
+      border: none;
+      color: #ececf1;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 9px 11px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      transition: background 0.14s ease;
+    }
 
-.cp-bubble {
-    padding:9px 11px;
-    border-radius:8px;
-    font-size:0.82rem;
-    line-height:1.55;
-    color:var(--cp-text);
-    white-space:pre-wrap;
-    word-break:break-word;
-}
-.cp-msg.user .cp-bubble {
-    background:var(--cp-msg-user);
-    border:1px solid rgba(78,115,223,0.3);
-}
-.cp-msg.ai .cp-bubble {
-    background:var(--cp-msg-ai);
-    border:1px solid rgba(28,200,138,0.2);
-}
+    .cp-context-item-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
 
-/* Typing indicator */
-.cp-typing .cp-bubble {
-    display:flex;
-    gap:4px;
-    align-items:center;
-    padding:11px 13px;
-}
-.cp-dot-bounce {
-    width:6px; height:6px;
-    border-radius:50%;
-    background:#1cc88a;
-    animation:dotBounce 1.2s ease-in-out infinite;
-}
-.cp-dot-bounce:nth-child(2) { animation-delay:0.2s; }
-.cp-dot-bounce:nth-child(3) { animation-delay:0.4s; }
+    .cp-context-item svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0.9;
+      flex-shrink: 0;
+    }
 
-@keyframes dotBounce {
-    0%,80%,100% { transform:translateY(0); opacity:0.4; }
-    40%          { transform:translateY(-6px); opacity:1; }
-}
+    .cp-context-shortcut {
+      font-size: 0.72rem;
+      color: rgba(255, 255, 255, 0.42);
+      font-family: 'JetBrains Mono', monospace;
+    }
 
-/* System note */
-.cp-system-note {
-    background:rgba(28,200,138,0.1);
-    border:1px solid rgba(28,200,138,0.25);
-    border-radius:6px;
-    padding:7px 11px;
-    font-size:0.76rem;
-    color:#1cc88a;
-    font-family:'JetBrains Mono', monospace;
-    animation:msgIn 0.3s ease;
-}
+    .cp-context-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+    }
 
-/* Input area */
-.cp-input-area {
-    padding:9px 11px 13px;
-    border-top:1px solid var(--cp-border);
-    background:var(--cp-header);
-    flex-shrink:0;
-}
+    .cp-context-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 4px 6px;
+    }
 
-.cp-input-label {
-    font-size:0.68rem;
-    color:var(--cp-muted);
-    font-family:'JetBrains Mono', monospace;
-    margin-bottom:5px;
-    display:flex;
-    align-items:center;
-    gap:5px;
-}
-.cp-input-label::before {
-    content:'';
-    width:5px; height:5px;
-    background:var(--cp-accent);
-    border-radius:50%;
-}
+    .cp-context-item.danger {
+      color: #ef4444;
+    }
 
-.cp-input-box {
-    background:var(--cp-input-bg);
-    border:1px solid var(--cp-border);
-    border-radius:7px;
-    padding:9px 11px;
-    display:flex;
-    flex-direction:column;
-    gap:7px;
-    transition:border-color 0.2s;
-}
-.cp-input-box:focus-within { border-color:var(--cp-accent); }
+    .cp-context-item.danger:hover {
+      background: rgba(239, 68, 68, 0.14);
+    }
 
-.cp-textarea {
-    background:none;
-    border:none;
-    outline:none;
-    color:var(--cp-text);
-    font-family:Segoe UI, sans-serif;
-    font-size:0.82rem;
-    resize:none;
-    min-height:55px;
-    max-height:110px;
-    overflow-y:auto;
-}
-.cp-textarea::placeholder { color:var(--cp-muted); }
+    .cp-new-tab {
+      padding: 4px 8px;
+      border-radius: 5px;
+      font-size: 0.72rem;
+      color: var(--cp-muted);
+      cursor: pointer;
+      background: none;
+      border: 1px dashed var(--cp-border);
+      font-family: inherit;
+      transition: all 0.18s;
+    }
 
-.cp-input-footer {
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-}
+    .cp-new-tab:hover {
+      color: var(--cp-text);
+      border-color: var(--cp-muted);
+    }
 
-.cp-send-btn {
-    background:var(--cp-accent);
-    border:none;
-    border-radius:5px;
-    color:white;
-    padding:5px 12px;
-    font-size:0.78rem;
-    font-weight:600;
-    cursor:pointer;
-    display:flex;
-    align-items:center;
-    gap:4px;
-    transition:background 0.2s, transform 0.1s;
-}
-.cp-send-btn:hover { background:#3a5abf; }
-.cp-send-btn:active { transform:scale(0.95); }
-.cp-send-btn:disabled { background:#444; opacity:0.6; cursor:not-allowed; }
+    .cp-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scroll-behavior: smooth;
+    }
 
-.cp-char-count {
-    font-size:0.68rem;
-    color:var(--cp-muted);
-    font-family:'JetBrains Mono', monospace;
-}
+    .cp-welcome {
+      background: rgba(78, 115, 223, 0.12);
+      border: 1px solid rgba(78, 115, 223, 0.28);
+      border-radius: 10px;
+      padding: 13px;
+      color: var(--cp-text);
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
 
-/* Collapsed vertical label */
-.cp-collapsed-label {
-    display:none;
-    flex-direction:column;
-    align-items:center;
-    padding:16px 0;
-    gap:10px;
-    cursor:pointer;
-    height:100%;
-}
-.copilot-panel.collapsed .cp-collapsed-label { display:flex; }
-.cp-collapsed-label span {
-    writing-mode:vertical-rl;
-    transform:rotate(180deg);
-    font-size:0.62rem;
-    color:var(--cp-muted);
-    font-family:'JetBrains Mono', monospace;
-    letter-spacing:0.1em;
-    user-select:none;
-}
-</style>
+    .cp-welcome h4 {
+      margin: 0 0 7px;
+      font-size: 0.85rem;
+      color: #7ba7ff;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cp-suggestions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .cp-chip {
+      background: rgba(78, 115, 223, 0.15);
+      border: 1px solid rgba(78, 115, 223, 0.3);
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 0.76rem;
+      color: #a0bcff;
+      cursor: pointer;
+      text-align: left;
+      font-family: inherit;
+      width: 100%;
+      transition: all 0.18s;
+    }
+
+    .cp-chip:hover {
+      background: rgba(78, 115, 223, 0.32);
+      color: #fff;
+    }
+
+    .cp-msg {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      animation: msgIn 0.22s ease;
+    }
+
+    @keyframes msgIn {
+      from {
+        opacity: 0;
+        transform: translateY(5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .cp-msg-label {
+      font-size: 0.66rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--cp-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cp-avatar {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 8px;
+      font-weight: 700;
+    }
+
+    .cp-msg.user .cp-avatar {
+      background: var(--cp-accent);
+      color: #fff;
+    }
+
+    .cp-msg.ai .cp-avatar {
+      background: #1cc88a;
+      color: #0a0a0a;
+    }
+
+    .cp-bubble {
+      padding: 9px 11px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      line-height: 1.55;
+      color: var(--cp-text);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .cp-msg.user .cp-bubble {
+      background: var(--cp-msg-user);
+      border: 1px solid rgba(78, 115, 223, 0.3);
+    }
+
+    .cp-msg.ai .cp-bubble {
+      background: var(--cp-msg-ai);
+      border: 1px solid rgba(28, 200, 138, 0.22);
+    }
+
+    .cp-typing .cp-bubble {
+      display: flex;
+      gap: 4px;
+      align-items: center;
+      padding: 11px 13px;
+    }
+
+    .cp-dot-bounce {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #1cc88a;
+      animation: dotBounce 1.2s ease-in-out infinite;
+    }
+
+    .cp-dot-bounce:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .cp-dot-bounce:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes dotBounce {
+
+      0%,
+      80%,
+      100% {
+        transform: translateY(0);
+        opacity: 0.4;
+      }
+
+      40% {
+        transform: translateY(-6px);
+        opacity: 1;
+      }
+    }
+
+    .cp-system-note {
+      background: rgba(28, 200, 138, 0.1);
+      border: 1px solid rgba(28, 200, 138, 0.25);
+      border-radius: 7px;
+      padding: 8px 11px;
+      font-size: 0.76rem;
+      color: #1cc88a;
+      font-family: 'JetBrains Mono', monospace;
+      animation: msgIn 0.3s ease;
+    }
+
+    .cp-input-area {
+      padding: 10px 11px 13px;
+      border-top: 1px solid var(--cp-border);
+      background: var(--cp-header);
+      flex-shrink: 0;
+    }
+
+    .cp-input-label {
+      font-size: 0.68rem;
+      color: var(--cp-muted);
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cp-input-label::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      background: var(--cp-accent);
+      border-radius: 50%;
+    }
+
+    .cp-input-box {
+      background: var(--cp-input-bg);
+      border: 1px solid var(--cp-border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.2s;
+    }
+
+    .cp-input-box:focus-within {
+      border-color: var(--cp-accent);
+    }
+
+    .cp-textarea {
+      background: none;
+      border: none;
+      outline: none;
+      color: var(--cp-text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      resize: none;
+      min-height: 54px;
+      max-height: 110px;
+      overflow-y: auto;
+    }
+
+    .cp-textarea::placeholder {
+      color: var(--cp-muted);
+    }
+
+    .cp-input-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .cp-send-btn {
+      background: var(--cp-accent);
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      padding: 6px 13px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .cp-send-btn:hover {
+      background: #3a5abf;
+    }
+
+    .cp-send-btn:active {
+      transform: scale(0.95);
+    }
+
+    .cp-send-btn:disabled {
+      background: #444;
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .cp-char-count {
+      font-size: 0.68rem;
+      color: var(--cp-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .cp-collapsed-label {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 16px 0;
+      gap: 10px;
+      cursor: pointer;
+      height: 100%;
+    }
+
+    .copilot-panel.collapsed .cp-collapsed-label {
+      display: flex;
+    }
+
+    .cp-collapsed-label span {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 0.62rem;
+      color: var(--cp-muted);
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.1em;
+      user-select: none;
+    }
+
+    @media (max-width: 980px) {
+      .stats-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .sidebar {
+        width: 190px;
+        min-width: 190px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<!-- ── Left sidebar ──────────────────────────────────────────────── -->
-<div class="sidebar">
-<h2>📘 Study AI</h2>
-<button id="btn-upload"    onclick="show('upload')">Syllabus</button>
-<button id="btn-timetable" onclick="show('timetable')">Timetable</button>
-<button id="btn-calendar"  onclick="show('calendar')">Calendar</button>
-<button id="btn-progress"  onclick="show('progress')">Progress</button>
-<button id="btn-history"   onclick="show('history')">History</button>
-<button onclick="toggleDark()" style="margin-top:auto;">🌙 Dark Mode</button>
-</div>
-
-<!-- ── Main content ─────────────────────────────────────────────── -->
-<div class="main">
-
-<!-- Syllabus -->
-<div id="upload" class="section">
-<div class="card">
-<h3>Syllabus Table</h3>
-<input type="file" id="fileInput">
-<button onclick="uploadFile()">Process</button>
-<span id="topicCount"></span>
-<table id="topicsTable"></table>
-<h4>Marks Assessment</h4>
-<table id="marksTable">
-<tr><th>Subject</th><th>Max Marks</th><th>Obtained</th></tr>
-</table>
-</div>
-</div>
-
-<!-- History -->
-<div id="history" class="section" style="display:none;">
-<div class="card">
-<h3>Upload History</h3>
-<button onclick="clearHistory()" style="margin-bottom:12px;padding:7px 16px;background:#e74a3b;color:white;border:none;border-radius:6px;cursor:pointer;font-size:0.85rem;">🗑️ Clear History</button>
-<ul id="historyList"></ul>
-</div>
-</div>
-
-<!-- Timetable -->
-<div id="timetable" class="section" style="display:none;">
-<div class="card">
-<h3>AI Timetable Generator</h3>
-<p style="color:#666;font-size:0.9em;">
-  Your syllabus is split into <strong>36 study units</strong> by the backend.
-  Choose how many days to spread them across.
-</p>
-<label>Study Days:</label>
-<input type="number" id="days" value="36" min="1" max="365">
-<label style="margin-left:12px;">Units per day:</label>
-<input type="number" id="unitsPerDay" value="1" min="1" max="10" readonly style="background:#eee;width:50px;">
-<button onclick="generateTimetable()" style="margin-left:12px;">Generate Timetable</button>
-<table id="timetableTable" style="margin-top:16px;"></table>
-<h4>Timetable Marks Review</h4>
-<table id="timetableMarks">
-<tr><th>Day</th><th>Performance %</th></tr>
-</table>
-</div>
-</div>
-
-<!-- Calendar -->
-<div id="calendar" class="section" style="display:none;">
-<div class="card">
-<h3>Calendar View</h3>
-<div class="calendar" id="calendarView"></div>
-</div>
-</div>
-
-<!-- Progress -->
-<div id="progress" class="section" style="display:none;">
-<div class="card">
-<h3>Progress & Streak</h3>
-<div class="progress-bar">
-<div class="progress-fill" id="progressFill"></div>
-</div>
-<p id="progressText">0% Completed</p>
-<p id="streakText">🔥 Streak: 0 Days</p>
-</div>
-<div class="card" id="completedTopicsCard">
-<h3>✅ Topics Completed</h3>
-<p id="completedTopicsCount" style="color:#4e73df;font-weight:600;margin:0 0 10px;"></p>
-<ul id="completedTopicsList" style="margin:0;padding-left:18px;line-height:1.9;"></ul>
-<p id="noCompletedMsg" style="color:#999;font-style:italic;">No topics completed yet. Check off topics in the Syllabus tab!</p>
-</div>
-</div>
-
-</div><!-- /main -->
-
-<!-- ══════════════════════════════════════════════════════════════
-     COPILOT PANEL
-═══════════════════════════════════════════════════════════════ -->
-<div class="copilot-panel" id="copilotPanel">
-
-  <!-- Collapse toggle tab -->
-  <div class="cp-toggle" id="cpToggle" onclick="toggleCopilot()" title="Toggle Copilot">◀</div>
-
-  <!-- Collapsed vertical label (shown only when collapsed) -->
-  <div class="cp-collapsed-label" onclick="toggleCopilot()">
-    <span>Study Copilot</span>
-  </div>
-
-  <!-- Header -->
-  <div class="cp-header">
-    <div class="cp-header-title">
-      <div class="cp-dot"></div>
-      Study Copilot
+  <!-- ── Left Sidebar ──────────────────────────────────────────────── -->
+  <div class="sidebar">
+    <div class="brand">
+      <div class="brand-left">📘 Study AI</div>
+      <span class="brand-badge">PRO+</span>
     </div>
-    <div class="cp-header-btns">
-      <button class="cp-icon-btn" title="Clear chat" onclick="clearChat()">🗑</button>
-      <button class="cp-icon-btn" title="New session" onclick="newSession()">＋</button>
-    </div>
-  </div>
+    <button id="btn-upload" class="nav-btn" onclick="show('upload')">📚 Syllabus</button>
+    <button id="btn-timetable" class="nav-btn" onclick="show('timetable')">🗓️ Timetable</button>
+    <button id="btn-calendar" class="nav-btn" onclick="show('calendar')">📅 Calendar</button>
+    <button id="btn-progress" class="nav-btn" onclick="show('progress')">📈 Progress</button>
+    <button id="btn-history" class="nav-btn" onclick="show('history')">🕘 History</button>
 
-  <!-- Session tabs -->
-  <div class="cp-sessions" id="cpSessions"></div>
-
-  <!-- Messages -->
-  <div class="cp-messages" id="cpMessages"></div>
-
-  <!-- Input -->
-  <div class="cp-input-area">
-    <div class="cp-input-label">Describe what to ask</div>
-    <div class="cp-input-box">
-      <textarea
-        class="cp-textarea"
-        id="cpInput"
-        placeholder="Ask about your syllabus, timetable, study tips…"
-        onkeydown="handleCpKey(event)"
-        oninput="updateCharCount()"
-      ></textarea>
-      <div class="cp-input-footer">
-        <span class="cp-char-count" id="cpCharCount">0 / 500</span>
-        <button class="cp-send-btn" id="cpSendBtn" onclick="sendMessage()">↑ Send</button>
+    <div class="theme-picker">
+      <div class="theme-picker-label">Color Theme</div>
+      <div class="theme-swatches">
+        <button class="theme-swatch active" data-theme-opt="violet"
+          style="background:linear-gradient(135deg,#6366f1,#10b981);" title="Violet & Emerald"
+          onclick="setColorTheme('violet')"></button>
+        <button class="theme-swatch" data-theme-opt="ocean" style="background:linear-gradient(135deg,#0ea5e9,#14b8a6);"
+          title="Oceanic Teal" onclick="setColorTheme('ocean')"></button>
+        <button class="theme-swatch" data-theme-opt="rose" style="background:linear-gradient(135deg,#e11d48,#f59e0b);"
+          title="Rose & Sunset" onclick="setColorTheme('rose')"></button>
+        <button class="theme-swatch" data-theme-opt="forest" style="background:linear-gradient(135deg,#059669,#84cc16);"
+          title="Forest Sage" onclick="setColorTheme('forest')"></button>
+        <button class="theme-swatch" data-theme-opt="amber" style="background:linear-gradient(135deg,#d97706,#0d9488);"
+          title="Midnight Amber" onclick="setColorTheme('amber')"></button>
       </div>
     </div>
+
+    <button id="darkToggleBtn" class="nav-btn dark-toggle-btn" onclick="toggleDark()">🌙 Dark Mode</button>
   </div>
 
-</div>
+  <!-- ── Main Content ──────────────────────────────────────────────── -->
+  <div class="main">
 
-<!-- ══════════════════════════════════════════════════════════════
-     JAVASCRIPT
+    <div class="top-bar">
+      <div class="page-title">
+        <h1 id="sectionHeading">Syllabus &amp; Study Units</h1>
+        <p id="sectionSubheading">Upload your course PDF to generate 36 structured study units.</p>
+      </div>
+    </div>
+
+    <!-- Live KPI Strip -->
+    <div class="stats-strip">
+      <div class="stat-card">
+        <span class="stat-label">Study Units</span>
+        <span class="stat-value" id="statUnits">0</span>
+        <span class="stat-sub">Target: 36 units</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Completed</span>
+        <span class="stat-value" id="statDone">0%</span>
+        <span class="stat-sub" id="statDoneSub">0 of 0 done</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Study Plan</span>
+        <span class="stat-value" id="statDays">0d</span>
+        <span class="stat-sub">Scheduled days</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Daily Streak</span>
+        <span class="stat-value" id="statStreak">0 🔥</span>
+        <span class="stat-sub">Active study days</span>
+      </div>
+    </div>
+
+    <!-- Syllabus -->
+    <div id="upload" class="section">
+      <div class="card">
+        <div class="card-header">
+          <h3>Syllabus Table</h3>
+          <button class="btn-danger" onclick="clearHistory()">🗑️ Clear History</button>
+        </div>
+
+        <div class="upload-bar" id="uploadDropzone">
+          <div class="file-picker-group">
+            <input type="file" id="fileInput" class="file-input-hidden" accept=".pdf" onchange="updateFileName()">
+            <label for="fileInput" class="btn-choose-file">📄 Choose PDF</label>
+            <span id="fileNameLabel" class="file-name-label">Drag &amp; drop a PDF here or click to browse</span>
+          </div>
+          <button class="btn-process" id="processBtn" onclick="uploadFile()">⚡ Process</button>
+        </div>
+
+        <span id="topicCount"></span>
+
+        <div class="filter-bar" id="topicFilterBar" style="display:none;">
+          <input type="text" id="topicSearch" class="search-input" placeholder="🔍 Search study units..."
+            oninput="applyTopicFilters()">
+          <select id="priorityFilter" class="filter-select" onchange="applyTopicFilters()">
+            <option value="all">All Priorities</option>
+            <option value="High">High Priority</option>
+            <option value="Medium">Medium Priority</option>
+            <option value="Low">Low Priority</option>
+          </select>
+          <select id="statusFilter" class="filter-select" onchange="applyTopicFilters()">
+            <option value="all">All Status</option>
+            <option value="pending">Pending</option>
+            <option value="done">Completed</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table id="topicsTable"></table>
+        </div>
+
+        <h4>Marks Assessment</h4>
+        <div class="table-wrap">
+          <table id="marksTable">
+            <tr>
+              <th>Study Unit</th>
+              <th>Max Marks</th>
+              <th>Obtained</th>
+              <th>%</th>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- History -->
+    <div id="history" class="section" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h3>Upload History</h3>
+          <button class="btn-danger" onclick="clearHistory()">🗑️ Clear History</button>
+        </div>
+        <ul id="historyList" class="history-grid"></ul>
+      </div>
+    </div>
+
+    <!-- Timetable -->
+    <div id="timetable" class="section" style="display:none;">
+      <div class="card">
+        <div class="card-header">
+          <h3>AI Timetable Generator</h3>
+        </div>
+        <p style="color:var(--text-muted);font-size:0.88rem;margin:0 0 14px;">
+          Your syllabus is split into <strong>36 study units</strong> by the backend. Choose how many days to spread
+          them across.
+        </p>
+        <div style="display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+          <label style="font-size:0.86rem;font-weight:600;">Study Days:
+            <input type="number" id="days" class="num-input" value="36" min="1" max="365"
+              style="width:80px;margin-left:6px;">
+          </label>
+          <label style="font-size:0.86rem;font-weight:600;">Units / Day:
+            <input type="number" id="unitsPerDay" class="num-input" value="1" min="1" max="10" readonly
+              style="width:65px;margin-left:6px;opacity:0.75;">
+          </label>
+          <button class="btn-primary" onclick="generateTimetable()">🗓️ Generate Timetable</button>
+        </div>
+
+        <div class="table-wrap">
+          <table id="timetableTable"></table>
+        </div>
+        <p id="timetableSummary" style="margin-top:10px;color:var(--primary);font-weight:600;font-size:0.88rem;"></p>
+
+        <h4>Timetable Completion Review</h4>
+        <div class="table-wrap">
+          <table id="timetableMarks">
+            <tr>
+              <th>Day</th>
+              <th>Units</th>
+              <th>Completion %</th>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Calendar -->
+    <div id="calendar" class="section" style="display:none;">
+      <div class="card">
+        <div class="calendar-header-bar">
+          <h3 id="calendarMonthTitle">Calendar View</h3>
+          <span style="font-size:0.82rem;color:var(--text-muted);">Green days = scheduled study sessions</span>
+        </div>
+        <div class="calendar-weekdays">
+          <div>Sun</div>
+          <div>Mon</div>
+          <div>Tue</div>
+          <div>Wed</div>
+          <div>Thu</div>
+          <div>Fri</div>
+          <div>Sat</div>
+        </div>
+        <div class="calendar" id="calendarView"></div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div id="progress" class="section" style="display:none;">
+      <div class="card">
+        <h3>Progress &amp; Streak</h3>
+        <div class="progress-bar">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <p id="progressText" style="margin:4px 0;font-weight:600;">0% Completed</p>
+          <p id="streakText" style="margin:4px 0;font-weight:600;">🔥 Streak: 0 Days</p>
+        </div>
+      </div>
+      <div class="card" id="completedTopicsCard">
+        <h3>✅ Topics Completed</h3>
+        <p id="completedTopicsCount" style="color:var(--primary);font-weight:600;margin:8px 0 10px;"></p>
+        <ul id="completedTopicsList" style="margin:0;padding-left:20px;line-height:1.9;"></ul>
+        <p id="noCompletedMsg" style="color:var(--text-muted);font-style:italic;margin:8px 0 0;">No topics completed
+          yet. Check off topics in the Syllabus tab!</p>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- ── Toast Container ───────────────────────────────────────────── -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- ══════════════════════════════════════════════════════════════
+     COPILOT PANEL
 ═══════════════════════════════════════════════════════════════ -->
-<script>
-/* ── App state ─────────────────────────────────────────────────── */
-let topicsList    = [];
-let timetableData = [];
-let streak        = 0;
-let calendarDays  = [];
-const TOTAL_UNITS = 36;
+  <div class="copilot-panel" id="copilotPanel">
 
-/* ── Copilot state ─────────────────────────────────────────────── */
-let sessions      = [{ id:1, name:"Session 1", messages:[] }];
-let activeSession = 0;
-let isCopilotOpen = true;
-let isAITyping    = false;
+    <div class="cp-toggle" id="cpToggle" onclick="toggleCopilot()" title="Toggle Copilot">◀</div>
 
-/* ─────────────────────────────────────────────────────────────────
-   NAVIGATION
-───────────────────────────────────────────────────────────────── */
-function show(id){
-  document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
-  document.getElementById(id).style.display = 'block';
-  document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
-  const btn = document.getElementById('btn-' + id);
-  if(btn) btn.classList.add('active');
-}
+    <div class="cp-collapsed-label" onclick="toggleCopilot()">
+      <span>Study Copilot</span>
+    </div>
 
-function toggleDark(){
-  document.body.classList.toggle("dark");
-}
+    <div class="cp-header">
+      <div class="cp-header-title">
+        <div class="cp-dot"></div>
+        Study Copilot
+      </div>
+      <div class="cp-header-btns">
+        <button class="cp-icon-btn" title="Clear chat" onclick="clearChat()">🗑</button>
+        <button class="cp-icon-btn" title="New session" onclick="newSession()">＋</button>
+      </div>
+    </div>
 
-/* ─────────────────────────────────────────────────────────────────
-   UPLOAD
-───────────────────────────────────────────────────────────────── */
-async function uploadFile(){
-  const file = document.getElementById("fileInput").files[0];
-  if(!file) return alert("Please select a PDF file first.");
+    <div class="cp-sessions" id="cpSessions"></div>
+    <div class="cp-messages" id="cpMessages"></div>
 
-  const formData = new FormData();
-  formData.append("file", file);
+    <div class="cp-input-area">
+      <div class="cp-input-label">Describe what to ask</div>
+      <div class="cp-input-box">
+        <textarea class="cp-textarea" id="cpInput" maxlength="500"
+          placeholder="Ask about your syllabus, timetable, study tips…" onkeydown="handleCpKey(event)"
+          oninput="updateCharCount()"></textarea>
+        <div class="cp-input-footer">
+          <span class="cp-char-count" id="cpCharCount">0 / 500</span>
+          <button class="cp-send-btn" id="cpSendBtn" onclick="sendMessage()">↑ Send</button>
+        </div>
+      </div>
+    </div>
 
-  try {
-    const res  = await fetch("http://127.0.0.1:8000/upload", { method:"POST", body:formData });
-    const data = await res.json();
+  </div>
 
-    topicsList = Object.values(data.structured_topics).flat();
+  <!-- Session Right-Click Context Menu -->
+  <div id="cpContextMenu" class="cp-context-menu" style="display:none;">
+    <button type="button" class="cp-context-item" onclick="handleContextRename()">
+      <span class="cp-context-item-left">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        Rename
+      </span>
+      <span class="cp-context-shortcut">R</span>
+    </button>
+    <div class="cp-context-divider"></div>
+    <button type="button" class="cp-context-item danger" onclick="handleContextDelete()">
+      <span class="cp-context-item-left">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 6h18" />
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+          <line x1="10" y1="11" x2="10" y2="17" />
+          <line x1="14" y1="11" x2="14" y2="17" />
+        </svg>
+        Delete
+      </span>
+    </button>
+  </div>
 
-    document.getElementById("topicCount").textContent =
-      `✅ ${topicsList.length} study units generated from your syllabus.`;
+  <script>
+    /* ── Environment & Client Isolation ────────────────────────────── */
+    const IS_LOCAL = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+    // In production, defaults to same-origin (or replace with your deployed backend URL)
+    const API_BASE = IS_LOCAL ? "http://127.0.0.1:8000" : window.location.origin;
 
-    renderTopicsTable();
-    renderMarksTable();
-    saveToHistory(file.name);
+    function getClientId() {
+      let cid = localStorage.getItem("study_client_id");
+      if (!cid) {
+        cid = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "cli_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem("study_client_id", cid);
+      }
+      return cid;
+    }
 
-    // Notify copilot
-    addSystemNote(`📄 Syllabus loaded: ${topicsList.length} study units from "${file.name}". Ask me anything about your topics!`);
+    /* ── App State ─────────────────────────────────────────────────── */
+    let topicsList = [];
+    let timetableData = [];
+    let completedSet = new Set();
+    let priorityMap = {};
+    let marksMap = {};
+    let streak = parseInt(localStorage.getItem("study_streak") || "0", 10);
+    const TOTAL_UNITS = 36;
 
-  } catch(e) {
-    alert("Could not connect to backend. Make sure FastAPI is running on port 8000.");
-  }
-}
+    /* ── Copilot State ─────────────────────────────────────────────── */
+    let sessions = [{ id: 1, name: "Session 1", messages: [] }];
+    let activeSession = 0;
+    let isCopilotOpen = true;
+    let isAITyping = false;
 
-/* ─────────────────────────────────────────────────────────────────
-   HISTORY
-───────────────────────────────────────────────────────────────── */
-function saveToHistory(filename){
-  let history = JSON.parse(localStorage.getItem("history")) || [];
-  history.push({ filename, topics:topicsList, timetable:timetableData });
-  localStorage.setItem("history", JSON.stringify(history));
-  loadHistory();
-}
+    const SECTION_META = {
+      upload: { title: "Syllabus & Study Units", sub: "Upload your course PDF to generate 36 structured study units." },
+      timetable: { title: "AI Timetable Generator", sub: "Spread your 36 study units across your target study days." },
+      calendar: { title: "Study Calendar", sub: "Visual overview of your scheduled study days this month." },
+      progress: { title: "Progress & Streak", sub: "Track completed study units and maintain your daily momentum." },
+      history: { title: "Upload History", sub: "Revisit previously processed syllabi and timetables." }
+    };
 
-function loadHistory(){
-  let history = JSON.parse(localStorage.getItem("history")) || [];
-  const list  = document.getElementById("historyList");
-  if(!list) return;
-  list.innerHTML = "";
-  history.forEach((item, index) => {
-    const li = document.createElement("li");
-    li.textContent  = item.filename;
-    li.style.cursor = "pointer";
-    li.onclick = () => loadHistoryItem(index);
-    list.appendChild(li);
-  });
-}
+    /* ─────────────────────────────────────────────────────────────────
+       TOAST & PERSISTENCE
+    ───────────────────────────────────────────────────────────────── */
+    function showToast(message, isError = false) {
+      const container = document.getElementById("toastContainer");
+      if (!container) return;
+      const el = document.createElement("div");
+      el.className = "toast" + (isError ? " error" : "");
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transform = "translateY(8px)";
+        el.style.transition = "all 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 3000);
+    }
 
-function loadHistoryItem(index){
-  let history = JSON.parse(localStorage.getItem("history")) || [];
-  let item    = history[index];
-  if(!item) return;
-  topicsList    = item.topics    || [];
-  timetableData = item.timetable || [];
-  renderTopicsTable();
-  renderMarksTable();
-  renderTimetableFromData();
-  show('upload');
-}
+    function saveWorkspaceState() {
+      localStorage.setItem("study_state", JSON.stringify({
+        topicsList,
+        timetableData,
+        completed: Array.from(completedSet),
+        priorityMap,
+        marksMap
+      }));
+    }
 
-function clearHistory(){
-  if(!confirm("Clear all upload history? This cannot be undone.")) return;
-  localStorage.removeItem("history");
-  loadHistory();
-}
+    function loadWorkspaceState() {
+      try {
+        const raw = localStorage.getItem("study_state");
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        topicsList = s.topicsList || [];
+        timetableData = s.timetableData || [];
+        completedSet = new Set(s.completed || []);
+        priorityMap = s.priorityMap || {};
+        marksMap = s.marksMap || {};
+      } catch (_) { }
+    }
 
-/* ─────────────────────────────────────────────────────────────────
-   SYLLABUS TABLE
-───────────────────────────────────────────────────────────────── */
-function renderTopicsTable(){
-  const table = document.getElementById("topicsTable");
-  if(!table) return;
-  table.innerHTML = "<tr><th>#</th><th>Study Unit</th><th>Priority</th><th>Done</th></tr>";
+    /* ─────────────────────────────────────────────────────────────────
+       NAVIGATION & THEME
+    ───────────────────────────────────────────────────────────────── */
+    function show(id) {
+      document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
+      const sec = document.getElementById(id);
+      if (sec) sec.style.display = 'block';
 
-  topicsList.forEach((topic, index) => {
-    const row        = table.insertRow();
-    const isRevision = topic.toLowerCase().startsWith("revision");
-    if(isRevision) row.classList.add("revision-row");
+      document.querySelectorAll('.sidebar .nav-btn').forEach(b => b.classList.remove('active'));
+      const btn = document.getElementById('btn-' + id);
+      if (btn) btn.classList.add('active');
 
-    row.insertCell(0).innerText = index + 1;
-    row.insertCell(1).innerText = topic;
-
-    const select = document.createElement("select");
-    ["High","Medium","Low"].forEach(level => {
-      const opt = document.createElement("option");
-      opt.text  = level;
-      select.add(opt);
-    });
-    if(isRevision) select.value = "Low";
-    row.insertCell(2).appendChild(select);
-
-    const checkbox    = document.createElement("input");
-    checkbox.type     = "checkbox";
-    checkbox.onchange = updateProgress;
-    row.insertCell(3).appendChild(checkbox);
-  });
-}
-
-function renderMarksTable(){
-  const table = document.getElementById("marksTable");
-  if(!table) return;
-  table.innerHTML = "<tr><th>Study Unit</th><th>Max Marks</th><th>Obtained</th><th>%</th></tr>";
-  topicsList.slice(0, 5).forEach((topic, i) => {
-    const row = table.insertRow();
-    row.insertCell(0).innerText = topic;
-    row.insertCell(1).innerText = "100";
-
-    const obtainedCell = row.insertCell(2);
-    const input = document.createElement("input");
-    input.type = "number";
-    input.min = "0";
-    input.max = "100";
-    input.value = "0";
-    input.style.cssText = "width:65px;padding:3px 6px;border:1px solid #ccc;border-radius:4px;font-size:0.85rem;";
-    input.dataset.row = i;
-    input.oninput = () => updateMarksPercent(row, input);
-    obtainedCell.appendChild(input);
-
-    const pctCell = row.insertCell(3);
-    pctCell.id = `marksPct_${i}`;
-    pctCell.textContent = "0%";
-    pctCell.style.cssText = "font-weight:600;color:#4e73df;";
-  });
-}
-
-function updateMarksPercent(row, input){
-  const val = Math.min(100, Math.max(0, parseFloat(input.value) || 0));
-  const idx = input.dataset.row;
-  const pctCell = document.getElementById(`marksPct_${idx}`);
-  if(pctCell){
-    const pct = val;
-    pctCell.textContent = pct + "%";
-    pctCell.style.color = pct >= 75 ? "#1cc88a" : pct >= 40 ? "#f6c23e" : "#e74a3b";
-  }
-}
-
-/* ─────────────────────────────────────────────────────────────────
-   TIMETABLE
-───────────────────────────────────────────────────────────────── */
-document.addEventListener("DOMContentLoaded", () => {
-  const daysInput   = document.getElementById("days");
-  const unitsPerDay = document.getElementById("unitsPerDay");
-
-  function refreshUnitsPerDay(){
-    const d = Math.max(1, parseInt(daysInput.value) || 1);
-    unitsPerDay.value = Math.ceil(TOTAL_UNITS / d);
-  }
-
-  daysInput.addEventListener("input", refreshUnitsPerDay);
-  refreshUnitsPerDay();
-  loadHistory();
-  renderSessions();   // init copilot
-  renderMessages();
-  show('upload');
-});
-
-function generateTimetable(){
-  if(topicsList.length === 0) return alert("Please upload and process a syllabus PDF first.");
-
-  const days   = Math.max(1, parseInt(document.getElementById("days").value) || 36);
-  const units  = topicsList.slice(0, TOTAL_UNITS);
-  const base   = Math.floor(units.length / days);
-  const extras = units.length % days;
-
-  let idx = 0;
-  timetableData = [];
-
-  for(let d = 1; d <= days && idx < units.length; d++){
-    const count    = base + (d <= extras ? 1 : 0);
-    const dayUnits = units.slice(idx, idx + count);
-    idx += count;
-    if(dayUnits.length > 0) timetableData.push({ day:d, topics:dayUnits });
-  }
-
-  renderTimetableFromData();
-}
-
-function renderTimetableFromData(){
-  const table = document.getElementById("timetableTable");
-  if(!table) return;
-  table.innerHTML = "<tr><th>Day</th><th>#</th><th>Study Unit</th></tr>";
-
-  timetableData.forEach(day => {
-    day.topics.forEach((topic, i) => {
-      const row = table.insertRow();
-      if(topic.toLowerCase().startsWith("revision")) row.classList.add("revision-row");
-
-      if(i === 0){
-        const dayCell               = row.insertCell(0);
-        dayCell.innerText           = "Day " + day.day;
-        dayCell.rowSpan             = day.topics.length;
-        dayCell.style.fontWeight    = "bold";
-        dayCell.style.verticalAlign = "middle";
-        dayCell.style.textAlign     = "center";
+      const meta = SECTION_META[id];
+      if (meta) {
+        document.getElementById("sectionHeading").textContent = meta.title;
+        document.getElementById("sectionSubheading").textContent = meta.sub;
       }
 
-      row.insertCell(i === 0 ? 1 : 0).innerText = i + 1;
-      row.insertCell(i === 0 ? 2 : 1).innerText = topic;
-    });
-  });
-
-  const total = timetableData.reduce((s, d) => s + d.topics.length, 0);
-  const prev  = table.nextSibling;
-  if(prev && prev.tagName === 'P') prev.remove();
-  const info  = document.createElement("p");
-  info.style.cssText = "margin-top:8px;color:#4e73df;font-weight:500;";
-  info.innerHTML = `<strong>${total} study units</strong> scheduled across <strong>${timetableData.length} days</strong>.`;
-  table.after(info);
-}
-
-function updateProgress(){
-  const all     = document.querySelectorAll("#topicsTable input[type=checkbox]");
-  const checked = document.querySelectorAll("#topicsTable input[type=checkbox]:checked");
-  const percent = all.length ? Math.round((checked.length / all.length) * 100) : 0;
-  document.getElementById("progressFill").style.width = percent + "%";
-  document.getElementById("progressText").innerText   = percent + "% Completed";
-  renderCompletedTopics();
-}
-
-function renderCompletedTopics(){
-  const rows    = document.querySelectorAll("#topicsTable tr");
-  const list    = document.getElementById("completedTopicsList");
-  const noMsg   = document.getElementById("noCompletedMsg");
-  const countEl = document.getElementById("completedTopicsCount");
-  if(!list) return;
-
-  const completed = [];
-  rows.forEach(row => {
-    const cb = row.querySelector("input[type=checkbox]");
-    if(cb && cb.checked){
-      const cells = row.querySelectorAll("td");
-      if(cells.length >= 2) completed.push(cells[1].innerText);
+      if (id === "calendar") renderCalendar();
+      if (id === "timetable") renderTimetableMarks();
     }
-  });
 
-  list.innerHTML = "";
-  if(completed.length === 0){
-    noMsg.style.display   = "block";
-    countEl.textContent   = "";
-  } else {
-    noMsg.style.display   = "none";
-    countEl.textContent   = `${completed.length} of ${topicsList.length} topics completed`;
-    completed.forEach(t => {
-      const li = document.createElement("li");
-      li.textContent = t;
-      li.style.cssText = "color:var(--text);";
-      list.appendChild(li);
+    function toggleDark() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem("study_dark", isDark ? "1" : "0");
+      const btn = document.getElementById("darkToggleBtn");
+      if (btn) btn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function setColorTheme(theme) {
+      if (theme === "violet") {
+        document.documentElement.removeAttribute("data-theme");
+      } else {
+        document.documentElement.setAttribute("data-theme", theme);
+      }
+      localStorage.setItem("study_theme", theme);
+      document.querySelectorAll(".theme-swatch").forEach(el => {
+        el.classList.toggle("active", el.dataset.themeOpt === theme);
+      });
+    }
+
+    function updateStatsStrip() {
+      const total = topicsList.length;
+      const done = completedSet.size;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("statUnits").textContent = total;
+      document.getElementById("statDone").textContent = pct + "%";
+      document.getElementById("statDoneSub").textContent = `${done} of ${total} done`;
+      document.getElementById("statDays").textContent = (timetableData.length || 0) + "d";
+      document.getElementById("statStreak").textContent = `${streak} 🔥`;
+      document.getElementById("streakText").textContent = `🔥 Streak: ${streak} Days`;
+    }
+
+    function bumpStreakForToday() {
+      const today = new Date().toISOString().slice(0, 10);
+      const last = localStorage.getItem("study_last_day");
+      if (last !== today) {
+        streak += 1;
+        localStorage.setItem("study_streak", String(streak));
+        localStorage.setItem("study_last_day", today);
+      }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       UPLOAD & DRAG-DROP
+    ───────────────────────────────────────────────────────────────── */
+    function updateFileName() {
+      const input = document.getElementById("fileInput");
+      const label = document.getElementById("fileNameLabel");
+      if (input && label) {
+        label.textContent = input.files.length
+          ? input.files[0].name
+          : "Drag & drop a PDF here or click to browse";
+      }
+    }
+
+    async function uploadFile() {
+      const input = document.getElementById("fileInput");
+      const file = input.files[0];
+      if (!file) return showToast("Please select a PDF file first.", true);
+
+      const btn = document.getElementById("processBtn");
+      const origText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Processing...";
+
+      const formData = new FormData();
+      formData.append("file", file);
+
+      try {
+        const res = await fetch(`${API_BASE}/upload`, {
+          method: "POST",
+          headers: { "X-Client-Id": getClientId() },
+          body: formData
+        });
+        if (!res.ok) throw new Error("Upload failed");
+        const data = await res.json();
+
+        topicsList = Object.values(data.structured_topics).flat();
+        completedSet.clear();
+        priorityMap = {};
+        marksMap = {};
+        timetableData = [];
+
+        document.getElementById("topicCount").textContent =
+          `✅ ${topicsList.length} study units generated from "${file.name}".`;
+
+        renderTopicsTable();
+        renderMarksTable();
+        saveToHistory(file.name);
+        saveWorkspaceState();
+        updateProgress();
+        showToast(`Generated ${topicsList.length} study units!`);
+
+        addSystemNote(`📄 Syllabus loaded: ${topicsList.length} study units from "${file.name}". Ask me anything about your topics!`);
+      } catch (e) {
+        showToast("Could not connect to backend on port 8000.", true);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = origText;
+      }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       HISTORY
+    ───────────────────────────────────────────────────────────────── */
+    function saveToHistory(filename) {
+      let history = JSON.parse(localStorage.getItem("history")) || [];
+      history.unshift({
+        filename,
+        topics: topicsList,
+        timetable: timetableData,
+        savedAt: new Date().toLocaleString()
+      });
+      localStorage.setItem("history", JSON.stringify(history.slice(0, 20)));
+      loadHistory();
+    }
+
+    function loadHistory() {
+      let history = JSON.parse(localStorage.getItem("history")) || [];
+      const list = document.getElementById("historyList");
+      if (!list) return;
+      list.innerHTML = "";
+
+      if (history.length === 0) {
+        list.innerHTML = `<li style="color:var(--text-muted);font-style:italic;">No upload history yet.</li>`;
+        return;
+      }
+
+      history.forEach((item, index) => {
+        const li = document.createElement("li");
+        li.className = "history-item";
+        li.onclick = () => loadHistoryItem(index);
+        li.innerHTML = `
+      <div>
+        <strong>📄 ${escapeHtml(item.filename)}</strong>
+        <div class="history-meta">${(item.topics || []).length} units • ${escapeHtml(item.savedAt || "Saved")}</div>
+      </div>
+      <span style="color:var(--primary);font-weight:600;font-size:0.84rem;">Load →</span>
+    `;
+        list.appendChild(li);
+      });
+    }
+
+    function loadHistoryItem(index) {
+      let history = JSON.parse(localStorage.getItem("history")) || [];
+      let item = history[index];
+      if (!item) return;
+      topicsList = item.topics || [];
+      timetableData = item.timetable || [];
+      completedSet.clear();
+      renderTopicsTable();
+      renderMarksTable();
+      renderTimetableFromData();
+      saveWorkspaceState();
+      updateProgress();
+      show('upload');
+      showToast(`Loaded "${item.filename}"`);
+    }
+
+    async function clearHistory() {
+      if (!confirm("Are you sure you want to delete all the files!!")) return;
+      try {
+        const res = await fetch(`${API_BASE}/history`, {
+          method: "DELETE",
+          headers: { "X-Client-Id": getClientId() }
+        });
+        if (!res.ok) throw new Error(`Server error ${res.status}`);
+        const data = await res.json();
+        localStorage.removeItem("history");
+        loadHistory();
+        const total = (data.deleted_uploads || 0) + (data.deleted_text_files || 0);
+        showToast(`Deleted ${total} file(s) permanently.`);
+      } catch (e) {
+        showToast("Could not delete backend files. Make sure FastAPI is running on port 8000.", true);
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       SYLLABUS TABLE & FILTERS
+    ───────────────────────────────────────────────────────────────── */
+    function renderTopicsTable() {
+      const table = document.getElementById("topicsTable");
+      const filterBar = document.getElementById("topicFilterBar");
+      if (!table) return;
+
+      if (topicsList.length === 0) {
+        table.innerHTML = `<tr><td style="text-align:center;color:var(--text-muted);padding:26px;">Upload a syllabus PDF above to generate your 36 study units.</td></tr>`;
+        if (filterBar) filterBar.style.display = "none";
+        return;
+      }
+
+      if (filterBar) filterBar.style.display = "flex";
+      table.innerHTML = "<thead><tr><th>#</th><th>Study Unit</th><th>Priority</th><th>Done</th></tr></thead><tbody></tbody>";
+      const tbody = table.querySelector("tbody");
+
+      topicsList.forEach((topic, index) => {
+        const row = tbody.insertRow();
+        const isRevision = topic.toLowerCase().startsWith("revision");
+        const isDone = completedSet.has(index);
+        const prio = priorityMap[index] || (isRevision ? "Low" : "High");
+
+        if (isRevision) row.classList.add("revision-row");
+        if (isDone) row.classList.add("completed-row");
+        row.dataset.index = index;
+        row.dataset.topic = topic.toLowerCase();
+        row.dataset.priority = prio;
+        row.dataset.done = isDone ? "1" : "0";
+
+        row.insertCell(0).innerText = index + 1;
+        row.insertCell(1).innerText = topic;
+
+        const select = document.createElement("select");
+        select.className = `priority-select priority-${prio}`;
+        ["High", "Medium", "Low"].forEach(level => {
+          const opt = document.createElement("option");
+          opt.text = level;
+          opt.value = level;
+          select.add(opt);
+        });
+        select.value = prio;
+        select.onchange = () => {
+          priorityMap[index] = select.value;
+          select.className = `priority-select priority-${select.value}`;
+          row.dataset.priority = select.value;
+          saveWorkspaceState();
+          applyTopicFilters();
+        };
+        row.insertCell(2).appendChild(select);
+
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "topic-checkbox";
+        checkbox.checked = isDone;
+        checkbox.onchange = () => {
+          if (checkbox.checked) {
+            completedSet.add(index);
+            row.classList.add("completed-row");
+            row.dataset.done = "1";
+            bumpStreakForToday();
+          } else {
+            completedSet.delete(index);
+            row.classList.remove("completed-row");
+            row.dataset.done = "0";
+          }
+          saveWorkspaceState();
+          updateProgress();
+          applyTopicFilters();
+        };
+        row.insertCell(3).appendChild(checkbox);
+      });
+
+      applyTopicFilters();
+    }
+
+    function applyTopicFilters() {
+      const q = (document.getElementById("topicSearch")?.value || "").trim().toLowerCase();
+      const pFilt = document.getElementById("priorityFilter")?.value || "all";
+      const sFilt = document.getElementById("statusFilter")?.value || "all";
+      const rows = document.querySelectorAll("#topicsTable tbody tr");
+
+      rows.forEach(row => {
+        const matchText = !q || row.dataset.topic.includes(q);
+        const matchPrio = pFilt === "all" || row.dataset.priority === pFilt;
+        const matchStatus = sFilt === "all" || (sFilt === "done" ? row.dataset.done === "1" : row.dataset.done === "0");
+        row.style.display = (matchText && matchPrio && matchStatus) ? "" : "none";
+      });
+    }
+
+    function renderMarksTable() {
+      const table = document.getElementById("marksTable");
+      if (!table) return;
+      table.innerHTML = "<thead><tr><th>Study Unit</th><th>Max Marks</th><th>Obtained</th><th>%</th></tr></thead><tbody></tbody>";
+      const tbody = table.querySelector("tbody");
+
+      if (topicsList.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">No study units loaded yet.</td></tr>`;
+        return;
+      }
+
+      topicsList.slice(0, 5).forEach((topic, i) => {
+        const row = tbody.insertRow();
+        row.insertCell(0).innerText = topic;
+        row.insertCell(1).innerText = "100";
+
+        const obtainedCell = row.insertCell(2);
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "0";
+        input.max = "100";
+        input.value = marksMap[i] !== undefined ? marksMap[i] : "0";
+        input.className = "num-input";
+        input.style.width = "74px";
+        input.dataset.row = i;
+        input.oninput = () => updateMarksPercent(input);
+        obtainedCell.appendChild(input);
+
+        const pctCell = row.insertCell(3);
+        pctCell.id = `marksPct_${i}`;
+        pctCell.style.fontWeight = "700";
+        updateMarksPercent(input, false);
+      });
+    }
+
+    function updateMarksPercent(input, persist = true) {
+      const val = Math.min(100, Math.max(0, parseFloat(input.value) || 0));
+      const idx = input.dataset.row;
+      if (persist) {
+        marksMap[idx] = val;
+        saveWorkspaceState();
+      }
+      const pctCell = document.getElementById(`marksPct_${idx}`);
+      if (pctCell) {
+        pctCell.textContent = val + "%";
+        pctCell.style.color = val >= 75 ? "#1cc88a" : val >= 40 ? "#f6c23e" : "#e74a3b";
+      }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       TIMETABLE & CALENDAR
+    ───────────────────────────────────────────────────────────────── */
+    function generateTimetable() {
+      if (topicsList.length === 0) return showToast("Please upload and process a syllabus PDF first.", true);
+
+      const days = Math.max(1, Math.min(365, parseInt(document.getElementById("days").value) || 36));
+      const units = topicsList.slice(0, TOTAL_UNITS);
+      const base = Math.floor(units.length / days);
+      const extras = units.length % days;
+
+      let idx = 0;
+      timetableData = [];
+
+      for (let d = 1; d <= days && idx < units.length; d++) {
+        const count = base + (d <= extras ? 1 : 0);
+        const dayUnits = units.slice(idx, idx + count);
+        idx += count;
+        if (dayUnits.length > 0) timetableData.push({ day: d, topics: dayUnits });
+      }
+
+      saveWorkspaceState();
+      renderTimetableFromData();
+      updateStatsStrip();
+      showToast(`Timetable generated across ${timetableData.length} days!`);
+    }
+
+    function renderTimetableFromData() {
+      const table = document.getElementById("timetableTable");
+      const summary = document.getElementById("timetableSummary");
+      if (!table) return;
+
+      if (timetableData.length === 0) {
+        table.innerHTML = `<tr><td style="text-align:center;color:var(--text-muted);padding:22px;">Click "Generate Timetable" to schedule your 36 study units.</td></tr>`;
+        if (summary) summary.textContent = "";
+        renderTimetableMarks();
+        return;
+      }
+
+      table.innerHTML = "<thead><tr><th>Day</th><th>#</th><th>Study Unit</th></tr></thead><tbody></tbody>";
+      const tbody = table.querySelector("tbody");
+
+      timetableData.forEach(day => {
+        day.topics.forEach((topic, i) => {
+          const row = tbody.insertRow();
+          if (topic.toLowerCase().startsWith("revision")) row.classList.add("revision-row");
+
+          if (i === 0) {
+            const dayCell = row.insertCell(0);
+            dayCell.innerText = "Day " + day.day;
+            dayCell.rowSpan = day.topics.length;
+            dayCell.style.fontWeight = "700";
+            dayCell.style.textAlign = "center";
+          }
+
+          row.insertCell(i === 0 ? 1 : 0).innerText = i + 1;
+          row.insertCell(i === 0 ? 2 : 1).innerText = topic;
+        });
+      });
+
+      const total = timetableData.reduce((s, d) => s + d.topics.length, 0);
+      if (summary) summary.innerHTML = `<strong>${total} study units</strong> scheduled across <strong>${timetableData.length} days</strong>.`;
+      renderTimetableMarks();
+    }
+
+    function renderTimetableMarks() {
+      const table = document.getElementById("timetableMarks");
+      if (!table) return;
+      table.innerHTML = "<thead><tr><th>Day</th><th>Units</th><th>Completion %</th></tr></thead><tbody></tbody>";
+      const tbody = table.querySelector("tbody");
+
+      if (timetableData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" style="text-align:center;color:var(--text-muted);padding:14px;">Generate a timetable to review day-by-day completion.</td></tr>`;
+        return;
+      }
+
+      let unitCursor = 0;
+      timetableData.forEach(day => {
+        let doneCount = 0;
+        day.topics.forEach(() => {
+          if (completedSet.has(unitCursor)) doneCount++;
+          unitCursor++;
+        });
+        const pct = day.topics.length ? Math.round((doneCount / day.topics.length) * 100) : 0;
+        const row = tbody.insertRow();
+        row.insertCell(0).innerText = `Day ${day.day}`;
+        row.insertCell(1).innerText = `${doneCount} / ${day.topics.length}`;
+        const pctCell = row.insertCell(2);
+        pctCell.textContent = pct + "%";
+        pctCell.style.fontWeight = "700";
+        pctCell.style.color = pct === 100 ? "#1cc88a" : pct > 0 ? "#4e73df" : "var(--text-muted)";
+      });
+    }
+
+    function renderCalendar() {
+      const grid = document.getElementById("calendarView");
+      const title = document.getElementById("calendarMonthTitle");
+      if (!grid) return;
+
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const todayDate = now.getDate();
+      const firstDay = new Date(year, month, 1).getDay();
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+      if (title) title.textContent = now.toLocaleString("default", { month: "long", year: "numeric" });
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement("div");
+        empty.className = "cal-cell empty";
+        grid.appendChild(empty);
+      }
+
+      const scheduledDays = timetableData.length;
+      for (let d = 1; d <= daysInMonth; d++) {
+        const cell = document.createElement("div");
+        cell.className = "cal-cell";
+        if (d === todayDate) cell.classList.add("today");
+
+        const dayOffset = d - todayDate;
+        const isStudyDay = scheduledDays > 0 && dayOffset >= 0 && dayOffset < scheduledDays;
+        if (isStudyDay) cell.classList.add("highlight");
+
+        cell.innerHTML = `<span>${d}</span>` + (isStudyDay ? `<span class="cal-tag">Day ${dayOffset + 1}</span>` : "");
+        grid.appendChild(cell);
+      }
+    }
+
+    /* ─────────────────────────────────────────────────────────────────
+       PROGRESS
+    ───────────────────────────────────────────────────────────────── */
+    function updateProgress() {
+      const total = topicsList.length;
+      const done = completedSet.size;
+      const percent = total ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById("progressFill").style.width = percent + "%";
+      document.getElementById("progressText").innerText = `${percent}% Completed (${done}/${total})`;
+      updateStatsStrip();
+      renderCompletedTopics();
+    }
+
+    function renderCompletedTopics() {
+      const list = document.getElementById("completedTopicsList");
+      const noMsg = document.getElementById("noCompletedMsg");
+      const countEl = document.getElementById("completedTopicsCount");
+      if (!list) return;
+
+      const completed = Array.from(completedSet)
+        .sort((a, b) => a - b)
+        .map(idx => topicsList[idx])
+        .filter(Boolean);
+
+      list.innerHTML = "";
+      if (completed.length === 0) {
+        noMsg.style.display = "block";
+        countEl.textContent = "";
+      } else {
+        noMsg.style.display = "none";
+        countEl.textContent = `${completed.length} of ${topicsList.length} topics completed`;
+        completed.forEach(t => {
+          const li = document.createElement("li");
+          li.textContent = t;
+          list.appendChild(li);
+        });
+      }
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       COPILOT PANEL
+    ═══════════════════════════════════════════════════════════════ */
+    function toggleCopilot() {
+      isCopilotOpen = !isCopilotOpen;
+      const panel = document.getElementById("copilotPanel");
+      const toggle = document.getElementById("cpToggle");
+      panel.classList.toggle("collapsed", !isCopilotOpen);
+      toggle.textContent = isCopilotOpen ? "◀" : "▶";
+    }
+
+    function saveCopilotSessions() {
+      try {
+        localStorage.setItem("study_copilot_sessions", JSON.stringify({ sessions, activeSession }));
+      } catch (_) { }
+    }
+
+    function loadCopilotSessions() {
+      try {
+        const raw = localStorage.getItem("study_copilot_sessions");
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        if (Array.isArray(data.sessions) && data.sessions.length > 0) {
+          sessions = data.sessions;
+          activeSession = Math.min(Math.max(0, data.activeSession || 0), sessions.length - 1);
+        }
+      } catch (_) { }
+    }
+
+    let editingSessionIndex = -1;
+    let contextSessionIndex = -1;
+
+    function openSessionMenu(e, i) {
+      e.preventDefault();
+      e.stopPropagation();
+      contextSessionIndex = i;
+      const menu = document.getElementById("cpContextMenu");
+      if (!menu) return;
+      menu.style.display = "block";
+      const menuW = menu.offsetWidth || 150;
+      const menuH = menu.offsetHeight || 80;
+      const x = Math.min(e.clientX, window.innerWidth - menuW - 8);
+      const y = Math.min(e.clientY, window.innerHeight - menuH - 8);
+      menu.style.left = x + "px";
+      menu.style.top = y + "px";
+    }
+
+    function closeSessionMenu() {
+      const menu = document.getElementById("cpContextMenu");
+      if (menu) menu.style.display = "none";
+      contextSessionIndex = -1;
+    }
+
+    function handleContextRename() {
+      const idx = contextSessionIndex;
+      closeSessionMenu();
+      if (idx >= 0) startRenameSession(idx);
+    }
+
+    function handleContextDelete() {
+      const idx = contextSessionIndex;
+      closeSessionMenu();
+      if (idx >= 0) deleteSession(idx);
+    }
+
+    document.addEventListener("click", () => closeSessionMenu());
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape") closeSessionMenu();
+      if (contextSessionIndex >= 0 && (e.key === "r" || e.key === "R")) {
+        e.preventDefault();
+        handleContextRename();
+      }
     });
-  }
-}
 
-/* ═══════════════════════════════════════════════════════════════
-   COPILOT PANEL
-═══════════════════════════════════════════════════════════════ */
+    function renderSessions() {
+      const bar = document.getElementById("cpSessions");
+      if (!bar) return;
+      bar.innerHTML = "";
 
-/* ── Toggle collapse ───────────────────────────────────────────── */
-function toggleCopilot(){
-  isCopilotOpen = !isCopilotOpen;
-  const panel  = document.getElementById("copilotPanel");
-  const toggle = document.getElementById("cpToggle");
-  panel.classList.toggle("collapsed", !isCopilotOpen);
-  toggle.textContent = isCopilotOpen ? "◀" : "▶";
-}
+      sessions.forEach((s, i) => {
+        const tab = document.createElement("div");
+        tab.className = "cp-tab" + (i === activeSession ? " active" : "");
+        tab.title = "Right-click to rename or delete";
+        tab.onclick = () => {
+          closeSessionMenu();
+          if (editingSessionIndex !== i) switchSession(i);
+        };
+        tab.oncontextmenu = e => openSessionMenu(e, i);
 
-/* ── Sessions ──────────────────────────────────────────────────── */
-function renderSessions(){
-  const bar = document.getElementById("cpSessions");
-  if(!bar) return;
-  bar.innerHTML = "";
-  sessions.forEach((s, i) => {
-    const tab       = document.createElement("button");
-    tab.className   = "cp-tab" + (i === activeSession ? " active" : "");
-    tab.textContent = s.name;
-    tab.onclick     = () => switchSession(i);
-    bar.appendChild(tab);
-  });
-  const newBtn       = document.createElement("button");
-  newBtn.className   = "cp-new-tab";
-  newBtn.textContent = "+ New";
-  newBtn.onclick     = newSession;
-  bar.appendChild(newBtn);
-}
+        if (editingSessionIndex === i) {
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.className = "cp-tab-rename";
+          inp.value = s.name;
+          inp.maxLength = 32;
+          inp.onclick = e => e.stopPropagation();
+          let committed = false;
+          const commit = () => {
+            if (committed) return;
+            committed = true;
+            const val = inp.value.trim();
+            if (val) sessions[i].name = val;
+            editingSessionIndex = -1;
+            saveCopilotSessions();
+            renderSessions();
+          };
+          inp.onkeydown = e => {
+            if (e.key === "Enter") { e.preventDefault(); commit(); }
+            if (e.key === "Escape") { committed = true; editingSessionIndex = -1; renderSessions(); }
+          };
+          inp.onblur = commit;
+          tab.appendChild(inp);
+          setTimeout(() => { inp.focus(); inp.select(); }, 0);
+        } else {
+          const nameSpan = document.createElement("span");
+          nameSpan.className = "cp-tab-name";
+          nameSpan.textContent = s.name;
+          tab.appendChild(nameSpan);
+        }
 
-function switchSession(i){
-  activeSession = i;
-  renderSessions();
-  renderMessages();
-}
+        bar.appendChild(tab);
+      });
 
-function newSession(){
-  const id = sessions.length + 1;
-  sessions.push({ id, name:`Session ${id}`, messages:[] });
-  activeSession = sessions.length - 1;
-  renderSessions();
-  renderMessages();
-}
+      const newBtn = document.createElement("button");
+      newBtn.className = "cp-new-tab";
+      newBtn.textContent = "+ New";
+      newBtn.onclick = newSession;
+      bar.appendChild(newBtn);
+    }
 
-function clearChat(){
-  sessions[activeSession].messages = [];
-  renderMessages();
-}
+    function startRenameSession(i) {
+      editingSessionIndex = i;
+      renderSessions();
+    }
 
-/* ── Render messages ───────────────────────────────────────────── */
-function renderMessages(){
-  const container = document.getElementById("cpMessages");
-  if(!container) return;
-  container.innerHTML = "";
+    function deleteSession(i) {
+      if (sessions.length === 1) {
+        sessions[0] = { id: 1, name: "Session 1", messages: [] };
+        activeSession = 0;
+        editingSessionIndex = -1;
+        saveCopilotSessions();
+        renderSessions();
+        renderMessages();
+        showToast("Session reset.");
+        return;
+      }
+      const removedName = sessions[i].name;
+      sessions.splice(i, 1);
+      if (editingSessionIndex === i) editingSessionIndex = -1;
+      else if (editingSessionIndex > i) editingSessionIndex--;
 
-  const msgs = sessions[activeSession].messages;
+      if (activeSession >= sessions.length) {
+        activeSession = sessions.length - 1;
+      } else if (activeSession > i) {
+        activeSession--;
+      }
+      saveCopilotSessions();
+      renderSessions();
+      renderMessages();
+      showToast(`Deleted "${removedName}".`);
+    }
 
-  if(msgs.length === 0){
-    container.innerHTML = `
+    function switchSession(i) {
+      activeSession = i;
+      saveCopilotSessions();
+      renderSessions();
+      renderMessages();
+    }
+
+    function newSession() {
+      const nextId = Math.max(...sessions.map(s => s.id || 0), 0) + 1;
+      sessions.push({ id: nextId, name: `Session ${nextId}`, messages: [] });
+      activeSession = sessions.length - 1;
+      editingSessionIndex = -1;
+      saveCopilotSessions();
+      renderSessions();
+      renderMessages();
+    }
+
+    function clearChat() {
+      sessions[activeSession].messages = [];
+      saveCopilotSessions();
+      renderMessages();
+    }
+
+    function renderMessages() {
+      const container = document.getElementById("cpMessages");
+      if (!container) return;
+      container.innerHTML = "";
+
+      const msgs = sessions[activeSession].messages;
+
+      if (msgs.length === 0) {
+        container.innerHTML = `
       <div class="cp-welcome">
         <h4>// Study Copilot</h4>
         Ask me anything about your syllabus, timetable, or study strategy.
@@ -983,171 +2509,216 @@ function renderMessages(){
           <button class="cp-chip" onclick="quickAsk('Summarize my current syllabus topics.')">Summarize my current syllabus topics.</button>
         </div>
       </div>`;
-    return;
-  }
+        return;
+      }
 
-  msgs.forEach(m => appendBubble(m.role, m.content, false));
-  scrollToBottom();
-}
+      msgs.forEach(m => appendBubble(m.role, m.content, false));
+      scrollToBottom();
+    }
 
-function appendBubble(role, content, animate = true){
-  const container = document.getElementById("cpMessages");
-  const welcome   = container.querySelector(".cp-welcome");
-  if(welcome) welcome.remove();
+    function appendBubble(role, content, animate = true) {
+      const container = document.getElementById("cpMessages");
+      const welcome = container.querySelector(".cp-welcome");
+      if (welcome) welcome.remove();
 
-  const wrap = document.createElement("div");
-  wrap.className = `cp-msg ${role}`;
-  if(!animate) wrap.style.animation = "none";
+      const wrap = document.createElement("div");
+      wrap.className = `cp-msg ${role}`;
+      if (!animate) wrap.style.animation = "none";
 
-  const label  = document.createElement("div");
-  label.className = "cp-msg-label";
-  const av     = document.createElement("span");
-  av.className = "cp-avatar";
-  av.textContent = role === "user" ? "U" : "AI";
-  label.appendChild(av);
-  label.appendChild(document.createTextNode(role === "user" ? "You" : "Copilot"));
+      const label = document.createElement("div");
+      label.className = "cp-msg-label";
+      const av = document.createElement("span");
+      av.className = "cp-avatar";
+      av.textContent = role === "user" ? "U" : "AI";
+      label.appendChild(av);
+      label.appendChild(document.createTextNode(role === "user" ? "You" : "Copilot"));
 
-  const bubble = document.createElement("div");
-  bubble.className   = "cp-bubble";
-  bubble.textContent = content;
+      const bubble = document.createElement("div");
+      bubble.className = "cp-bubble";
+      bubble.textContent = content;
 
-  wrap.appendChild(label);
-  wrap.appendChild(bubble);
-  container.appendChild(wrap);
+      wrap.appendChild(label);
+      wrap.appendChild(bubble);
+      container.appendChild(wrap);
 
-  if(animate) scrollToBottom();
-  return wrap;
-}
+      if (animate) scrollToBottom();
+      return wrap;
+    }
 
-function addSystemNote(text){
-  const container = document.getElementById("cpMessages");
-  if(!container) return;
-  const note = document.createElement("div");
-  note.className   = "cp-system-note";
-  note.textContent = text;
-  container.appendChild(note);
-  scrollToBottom();
-}
+    function addSystemNote(text) {
+      const container = document.getElementById("cpMessages");
+      if (!container) return;
+      const note = document.createElement("div");
+      note.className = "cp-system-note";
+      note.textContent = text;
+      container.appendChild(note);
+      scrollToBottom();
+    }
 
-function showTyping(){
-  const container = document.getElementById("cpMessages");
-  const wrap = document.createElement("div");
-  wrap.className = "cp-msg ai cp-typing";
-  wrap.id = "cpTyping";
-  wrap.innerHTML = `
+    function showTyping() {
+      const container = document.getElementById("cpMessages");
+      const wrap = document.createElement("div");
+      wrap.className = "cp-msg ai cp-typing";
+      wrap.id = "cpTyping";
+      wrap.innerHTML = `
     <div class="cp-msg-label"><span class="cp-avatar" style="background:#1cc88a;color:#0a0a0a;">AI</span>Copilot</div>
     <div class="cp-bubble">
       <div class="cp-dot-bounce"></div>
       <div class="cp-dot-bounce"></div>
       <div class="cp-dot-bounce"></div>
     </div>`;
-  container.appendChild(wrap);
-  scrollToBottom();
-}
+      container.appendChild(wrap);
+      scrollToBottom();
+    }
 
-function removeTyping(){
-  const el = document.getElementById("cpTyping");
-  if(el) el.remove();
-}
+    function removeTyping() {
+      const el = document.getElementById("cpTyping");
+      if (el) el.remove();
+    }
 
-function scrollToBottom(){
-  const c = document.getElementById("cpMessages");
-  if(c) c.scrollTop = c.scrollHeight;
-}
+    function scrollToBottom() {
+      const c = document.getElementById("cpMessages");
+      if (c) c.scrollTop = c.scrollHeight;
+    }
 
-/* ── Input helpers ─────────────────────────────────────────────── */
-function updateCharCount(){
-  const ta  = document.getElementById("cpInput");
-  const cnt = document.getElementById("cpCharCount");
-  if(ta && cnt) cnt.textContent = `${ta.value.length} / 500`;
-}
+    function updateCharCount() {
+      const ta = document.getElementById("cpInput");
+      const cnt = document.getElementById("cpCharCount");
+      if (ta && cnt) cnt.textContent = `${ta.value.length} / 500`;
+    }
 
-function handleCpKey(e){
-  if(e.key === "Enter" && !e.shiftKey){
-    e.preventDefault();
-    sendMessage();
-  }
-}
+    function handleCpKey(e) {
+      if (e.key === "Enter" && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    }
 
-function quickAsk(text){
-  const inp = document.getElementById("cpInput");
-  if(inp){ inp.value = text; }
-  sendMessage();
-}
+    function quickAsk(text) {
+      const inp = document.getElementById("cpInput");
+      if (inp) { inp.value = text; updateCharCount(); }
+      sendMessage();
+    }
 
-/* ── Send via FastAPI backend proxy (/chat) ────────────────────────
-   The browser cannot call api.anthropic.com directly (CORS block).
-   We send messages to our own FastAPI backend instead, which forwards
-   them to Anthropic server-side and returns the reply.
-──────────────────────────────────────────────────────────────────── */
-async function sendMessage(){
-  const input = document.getElementById("cpInput");
-  const text  = input.value.trim();
-  if(!text || isAITyping) return;
+    async function sendMessage() {
+      const input = document.getElementById("cpInput");
+      const text = input.value.trim();
+      if (!text || isAITyping) return;
 
-  // Save & render user message
-  sessions[activeSession].messages.push({ role:"user", content:text });
-  appendBubble("user", text);
-  input.value = "";
-  updateCharCount();
+      sessions[activeSession].messages.push({ role: "user", content: text });
+      saveCopilotSessions();
+      appendBubble("user", text);
+      input.value = "";
+      updateCharCount();
 
-  // Lock UI while waiting
-  isAITyping = true;
-  document.getElementById("cpSendBtn").disabled = true;
-  showTyping();
+      isAITyping = true;
+      document.getElementById("cpSendBtn").disabled = true;
+      showTyping();
 
-  // System prompt — inject current syllabus so AI knows the student's topics
-  const syllabusCtx = topicsList.length > 0
-    ? `The student's syllabus has these 36 study units:\n${topicsList.map((t,i) => `${i+1}. ${t}`).join("\n")}`
-    : "No syllabus has been uploaded yet.";
+      const syllabusCtx = topicsList.length > 0
+        ? `The student's syllabus has these ${topicsList.length} study units:\n${topicsList.map((t, i) => `${i + 1}. ${t}`).join("\n")}`
+        : "No syllabus has been uploaded yet.";
 
-  const systemPrompt = `You are a smart, concise Study Copilot embedded in an AI Study Planner.
+      const systemPrompt = `You are a smart, concise Study Copilot embedded in an AI Study Planner.
 Help the student understand their syllabus, plan timetables, and study effectively.
 Be practical, encouraging, and keep answers under 200 words unless a detailed breakdown is needed.
 
 ${syllabusCtx}`;
 
-  // Full conversation history for multi-turn context
-  const apiMessages = sessions[activeSession].messages.map(m => ({
-    role:    m.role === "user" ? "user" : "assistant",
-    content: m.content
-  }));
+      const apiMessages = sessions[activeSession].messages.map(m => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: m.content
+      }));
 
-  try {
-    // ✅ Call our FastAPI /chat proxy — NOT Anthropic directly
-    const res = await fetch("http://127.0.0.1:8000/chat", {
-      method:  "POST",
-      headers: { "Content-Type": "application/json" },
-      body:    JSON.stringify({
-        system:   systemPrompt,
-        messages: apiMessages
-      })
-    });
+      try {
+        const res = await fetch(`${API_BASE}/chat`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ system: systemPrompt, messages: apiMessages })
+        });
 
-    if(!res.ok){
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.detail || `Server error ${res.status}`);
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || `Server error ${res.status}`);
+        }
+
+        const data = await res.json();
+        const reply = data.reply || "Sorry, I couldn't get a response.";
+
+        removeTyping();
+        sessions[activeSession].messages.push({ role: "assistant", content: reply });
+        saveCopilotSessions();
+        appendBubble("ai", reply);
+      } catch (err) {
+        removeTyping();
+        appendBubble("ai",
+          `⚠️ ${err.message || "Could not reach the backend."}\n\n` +
+          `Make sure:\n1. FastAPI is running on port 8000\n2. Your ANTHROPIC_API_KEY is configured`
+        );
+      }
+
+      isAITyping = false;
+      document.getElementById("cpSendBtn").disabled = false;
     }
 
-    const data  = await res.json();
-    const reply = data.reply || "Sorry, I couldn't get a response.";
+    /* ─────────────────────────────────────────────────────────────────
+       INIT
+    ───────────────────────────────────────────────────────────────── */
+    document.addEventListener("DOMContentLoaded", () => {
+      // Restore color theme & dark mode
+      const savedTheme = localStorage.getItem("study_theme") || "violet";
+      setColorTheme(savedTheme);
 
-    removeTyping();
-    sessions[activeSession].messages.push({ role:"assistant", content:reply });
-    appendBubble("ai", reply);
+      if (localStorage.getItem("study_dark") === "1") {
+        document.body.classList.add("dark");
+        const btn = document.getElementById("darkToggleBtn");
+        if (btn) btn.textContent = "☀️ Light Mode";
+      }
 
-  } catch(err) {
-    removeTyping();
-    appendBubble("ai",
-      `⚠️ ${err.message || "Could not reach the backend."}\n\n` +
-      `Make sure:\n1. FastAPI is running (uvicorn main:app --reload)\n2. Your API key is set in main.py`
-    );
-  }
+      // Drag & drop PDF support
+      const dz = document.getElementById("uploadDropzone");
+      const fi = document.getElementById("fileInput");
+      if (dz && fi) {
+        ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => {
+          e.preventDefault();
+          dz.classList.add("drag-over");
+        }));
+        ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => {
+          e.preventDefault();
+          dz.classList.remove("drag-over");
+        }));
+        dz.addEventListener("drop", e => {
+          if (e.dataTransfer.files.length) {
+            fi.files = e.dataTransfer.files;
+            updateFileName();
+          }
+        });
+      }
 
-  isAITyping = false;
-  document.getElementById("cpSendBtn").disabled = false;
-}
-</script>
+      // Timetable days input
+      const daysInput = document.getElementById("days");
+      const unitsPerDay = document.getElementById("unitsPerDay");
+      function refreshUnitsPerDay() {
+        const d = Math.max(1, parseInt(daysInput.value) || 1);
+        unitsPerDay.value = Math.ceil(TOTAL_UNITS / d);
+      }
+      daysInput.addEventListener("input", refreshUnitsPerDay);
+      refreshUnitsPerDay();
+
+      // Restore saved workspace & render
+      loadWorkspaceState();
+      renderTopicsTable();
+      renderMarksTable();
+      renderTimetableFromData();
+      updateProgress();
+      loadHistory();
+      loadCopilotSessions();
+      renderSessions();
+      renderMessages();
+      show('upload');
+    });
+  </script>
 
 </body>
+
 </html>
