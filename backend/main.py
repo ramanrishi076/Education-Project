@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, HTTPException, Header
+from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
@@ -65,11 +65,12 @@ def extract_text_from_pdf(pdf_path):
 
 
 # ==============================
-# Intelligent syllabus → exactly 36 study units
+# Intelligent syllabus → N study units (default 36)
 # ==============================
 TARGET_PARTS = 36
 
-def clean_topic_split(text):
+def clean_topic_split(text, target_parts=TARGET_PARTS):
+    parts   = max(1, min(365, int(target_parts or TARGET_PARTS)))
     lines   = text.split("\n")
     chapters = []
     current  = None
@@ -112,11 +113,11 @@ def clean_topic_split(text):
     study_units = []
 
     if total == 0:
-        study_units = [f"Study Session {i + 1}" for i in range(TARGET_PARTS)]
+        study_units = [f"Study Session {i + 1}" for i in range(parts)]
 
-    elif total > TARGET_PARTS:
-        bucket_size = total / TARGET_PARTS
-        for i in range(TARGET_PARTS):
+    elif total > parts:
+        bucket_size = total / parts
+        for i in range(parts):
             start = int(round(i * bucket_size))
             end   = int(round((i + 1) * bucket_size))
             batch = raw_units[start:end]
@@ -131,7 +132,7 @@ def clean_topic_split(text):
 
     else:
         study_units = list(raw_units)
-        gap = TARGET_PARTS - total
+        gap = parts - total
         if gap > 0 and total > 0:
             step      = total / (gap + 1)
             positions = sorted(
@@ -146,9 +147,9 @@ def clean_topic_split(text):
                 )
                 rev_label -= 1
 
-    study_units = study_units[:TARGET_PARTS]
+    study_units = study_units[:parts]
     extra = 1
-    while len(study_units) < TARGET_PARTS:
+    while len(study_units) < parts:
         study_units.append(f"Revision & Practice - Extra {extra}")
         extra += 1
 
@@ -161,6 +162,7 @@ def clean_topic_split(text):
 @app.post("/upload")
 async def upload_file(
     file: UploadFile = File(...),
+    target_parts: int = Form(default=TARGET_PARTS),
     x_client_id: Optional[str] = Header(default=None, alias="X-Client-Id"),
 ):
     safe_name = os.path.basename(file.filename or "")
@@ -182,7 +184,7 @@ async def upload_file(
     with open(txt_path, "w", encoding="utf-8") as f:
         f.write(extracted_text)
 
-    topics = clean_topic_split(extracted_text)
+    topics = clean_topic_split(extracted_text, target_parts)
 
     return {
         "filename":          safe_name,

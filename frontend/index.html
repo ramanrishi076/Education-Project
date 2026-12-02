@@ -730,7 +730,120 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 12px;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .cal-controls {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cal-nav-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+
+    .cal-nav-btn:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    /* Custom Year Combobox (type + full scrollable dropdown) */
+    .year-combo {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-alt);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .year-combo:focus-within {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(78, 115, 223, 0.14);
+    }
+
+    .year-combo-input {
+      width: 56px;
+      padding: 8px 4px 8px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      outline: none;
+      cursor: text;
+    }
+
+    .year-combo-btn {
+      padding: 8px 8px 8px 4px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.72rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .year-combo-btn:hover {
+      color: var(--text);
+    }
+
+    .year-combo-menu {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      width: 92px;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      box-shadow: var(--shadow-md);
+      z-index: 200;
+    }
+
+    .year-combo-item {
+      width: 100%;
+      padding: 6px 10px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      text-align: left;
+      cursor: pointer;
+      display: block;
+    }
+
+    .year-combo-item:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .year-combo-item.active {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
     }
 
     .calendar-weekdays,
@@ -1496,7 +1609,10 @@
       <div class="card">
         <div class="card-header">
           <h3>Syllabus Table</h3>
-          <button class="btn-danger" onclick="clearHistory()">🗑️ Clear History</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="cal-nav-btn" onclick="clearSyllabus()">🧹 Clear Syllabus</button>
+            <button class="btn-danger" onclick="clearHistory()">🗑️ Clear History</button>
+          </div>
         </div>
 
         <div class="upload-bar" id="uploadDropzone">
@@ -1505,7 +1621,13 @@
             <label for="fileInput" class="btn-choose-file">📄 Choose PDF</label>
             <span id="fileNameLabel" class="file-name-label">Drag &amp; drop a PDF here or click to browse</span>
           </div>
-          <button class="btn-process" id="processBtn" onclick="uploadFile()">⚡ Process</button>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="font-size:0.84rem;font-weight:600;color:var(--text-muted);display:inline-flex;align-items:center;gap:6px;">
+              Chunks:
+              <input type="number" id="chunkCountInput" class="num-input" value="36" min="1" max="365" style="width:70px;" title="Number of study units to split the syllabus into">
+            </label>
+            <button class="btn-process" id="processBtn" onclick="uploadFile()">⚡ Process</button>
+          </div>
         </div>
 
         <span id="topicCount"></span>
@@ -1551,7 +1673,9 @@
           <h3>Upload History</h3>
           <button class="btn-danger" onclick="clearHistory()">🗑️ Clear History</button>
         </div>
-        <ul id="historyList" class="history-grid"></ul>
+        <div class="table-wrap">
+          <table id="historyTable"></table>
+        </div>
       </div>
     </div>
 
@@ -1599,9 +1723,28 @@
     <div id="calendar" class="section" style="display:none;">
       <div class="card">
         <div class="calendar-header-bar">
-          <h3 id="calendarMonthTitle">Calendar View</h3>
-          <span style="font-size:0.82rem;color:var(--text-muted);">Green days = scheduled study sessions</span>
+          <div class="cal-controls">
+            <button type="button" class="cal-nav-btn" title="Previous Year" onclick="changeCalendarYear(-1)">«</button>
+            <button type="button" class="cal-nav-btn" title="Previous Month" onclick="changeCalendarMonth(-1)">‹</button>
+            <select id="calMonthSelect" class="filter-select" onchange="setCalendarMonthYear()"></select>
+            <div class="year-combo" id="yearCombo">
+              <input type="text" id="calYearInput" class="year-combo-input" inputmode="numeric" maxlength="4"
+                onkeydown="handleYearInputKey(event)" onblur="setCalendarMonthYear()">
+              <button type="button" class="year-combo-btn" title="Select year" onclick="toggleYearDropdown(event)">▼</button>
+              <div id="calYearMenu" class="year-combo-menu" style="display:none;"></div>
+            </div>
+            <button type="button" class="cal-nav-btn" title="Next Month" onclick="changeCalendarMonth(1)">›</button>
+            <button type="button" class="cal-nav-btn" title="Next Year" onclick="changeCalendarYear(1)">»</button>
+            <button type="button" class="cal-nav-btn" onclick="jumpToToday()">Today</button>
+          </div>
+          <div class="cal-controls">
+            <label style="font-size:0.8rem;color:var(--text-muted);font-weight:600;">
+              Plan Start:
+              <input type="date" id="planStartInput" class="num-input" style="margin-left:4px;" onchange="setPlanStartDate(this.value)">
+            </label>
+          </div>
         </div>
+        <h3 id="calendarMonthTitle" style="margin:0 0 12px;font-size:1.05rem;">Calendar View</h3>
         <div class="calendar-weekdays">
           <div>Sun</div>
           <div>Mon</div>
@@ -1710,9 +1853,31 @@
 
   <script>
     /* ── Environment & Client Isolation ────────────────────────────── */
-    const IS_LOCAL = ["127.0.0.1", "localhost"].includes(window.location.hostname);
-    // In production, defaults to same-origin (or replace with your deployed backend URL)
-    const API_BASE = IS_LOCAL ? "http://127.0.0.1:8000" : window.location.origin;
+    function resolveApiBase() {
+      const params = new URLSearchParams(window.location.search);
+      const paramApi = params.get("api");
+      if (paramApi) {
+        if (paramApi === "reset") {
+          localStorage.removeItem("study_api_base");
+        } else {
+          const clean = paramApi.replace(/\/+$/, "");
+          localStorage.setItem("study_api_base", clean);
+          return clean;
+        }
+      }
+
+      const metaApi = document.querySelector('meta[name="api-base"]')?.content?.trim();
+      const configured = window.STUDY_API_BASE || metaApi || localStorage.getItem("study_api_base");
+      if (configured) return configured.replace(/\/+$/, "");
+
+      const host = window.location.hostname;
+      if (!host || host === "127.0.0.1" || host === "localhost") {
+        return `http://${host || "127.0.0.1"}:8000`;
+      }
+      return window.location.origin;
+    }
+
+    const API_BASE = resolveApiBase();
 
     function getClientId() {
       let cid = localStorage.getItem("study_client_id");
@@ -1731,6 +1896,10 @@
     let completedSet = new Set();
     let priorityMap = {};
     let marksMap = {};
+    let activeHistoryIndex = -1;
+    let calViewYear = new Date().getFullYear();
+    let calViewMonth = new Date().getMonth();
+    let planStartDate = new Date().toISOString().slice(0, 10);
     let streak = parseInt(localStorage.getItem("study_streak") || "0", 10);
     const TOTAL_UNITS = 36;
 
@@ -1767,13 +1936,30 @@
     }
 
     function saveWorkspaceState() {
+      const completedArr = Array.from(completedSet);
       localStorage.setItem("study_state", JSON.stringify({
         topicsList,
         timetableData,
-        completed: Array.from(completedSet),
+        completed: completedArr,
         priorityMap,
-        marksMap
+        marksMap,
+        activeHistoryIndex,
+        planStartDate
       }));
+
+      if (activeHistoryIndex >= 0) {
+        try {
+          const history = JSON.parse(localStorage.getItem("history")) || [];
+          if (history[activeHistoryIndex]) {
+            history[activeHistoryIndex].topics = topicsList;
+            history[activeHistoryIndex].timetable = timetableData;
+            history[activeHistoryIndex].completed = completedArr;
+            history[activeHistoryIndex].priorityMap = { ...priorityMap };
+            history[activeHistoryIndex].marksMap = { ...marksMap };
+            localStorage.setItem("history", JSON.stringify(history));
+          }
+        } catch (_) { }
+      }
     }
 
     function loadWorkspaceState() {
@@ -1786,6 +1972,8 @@
         completedSet = new Set(s.completed || []);
         priorityMap = s.priorityMap || {};
         marksMap = s.marksMap || {};
+        activeHistoryIndex = typeof s.activeHistoryIndex === "number" ? s.activeHistoryIndex : -1;
+        if (s.planStartDate) planStartDate = s.planStartDate;
       } catch (_) { }
     }
 
@@ -1793,9 +1981,12 @@
        NAVIGATION & THEME
     ───────────────────────────────────────────────────────────────── */
     function show(id) {
+      if (!document.getElementById(id)) id = "upload";
       document.querySelectorAll('.section').forEach(s => s.style.display = 'none');
       const sec = document.getElementById(id);
       if (sec) sec.style.display = 'block';
+
+      localStorage.setItem("study_active_tab", id);
 
       document.querySelectorAll('.sidebar .nav-btn').forEach(b => b.classList.remove('active'));
       const btn = document.getElementById('btn-' + id);
@@ -1843,14 +2034,40 @@
       document.getElementById("streakText").textContent = `🔥 Streak: ${streak} Days`;
     }
 
-    function bumpStreakForToday() {
-      const today = new Date().toISOString().slice(0, 10);
+    function getLocalDayStr(d = new Date()) {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    }
+
+    function dayDiff(fromStr, toStr) {
+      const [fy, fm, fd] = fromStr.split("-").map(Number);
+      const [ty, tm, td] = toStr.split("-").map(Number);
+      return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86400000);
+    }
+
+    function refreshStreakOnLoad() {
+      const today = getLocalDayStr();
       const last = localStorage.getItem("study_last_day");
-      if (last !== today) {
-        streak += 1;
-        localStorage.setItem("study_streak", String(streak));
-        localStorage.setItem("study_last_day", today);
+      if (last && dayDiff(last, today) > 1) {
+        streak = 0;
+        localStorage.setItem("study_streak", "0");
       }
+    }
+
+    function bumpStreakForToday() {
+      const today = getLocalDayStr();
+      const last = localStorage.getItem("study_last_day");
+      if (last === today) return;
+
+      if (last && dayDiff(last, today) === 1) {
+        streak += 1;
+      } else {
+        streak = 1;
+      }
+      localStorage.setItem("study_streak", String(streak));
+      localStorage.setItem("study_last_day", today);
     }
 
     /* ─────────────────────────────────────────────────────────────────
@@ -1876,8 +2093,13 @@
       btn.disabled = true;
       btn.innerHTML = "⏳ Processing...";
 
+      const chunkInput = document.getElementById("chunkCountInput");
+      const targetParts = Math.max(1, Math.min(365, parseInt(chunkInput?.value, 10) || 36));
+      if (chunkInput) chunkInput.value = targetParts;
+
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("target_parts", targetParts);
 
       try {
         const res = await fetch(`${API_BASE}/upload`, {
@@ -1906,7 +2128,7 @@
 
         addSystemNote(`📄 Syllabus loaded: ${topicsList.length} study units from "${file.name}". Ask me anything about your topics!`);
       } catch (e) {
-        showToast("Could not connect to backend on port 8000.", true);
+        showToast(`Could not connect to backend at ${API_BASE}.`, true);
       } finally {
         btn.disabled = false;
         btn.innerHTML = origText;
@@ -1922,35 +2144,66 @@
         filename,
         topics: topicsList,
         timetable: timetableData,
+        completed: Array.from(completedSet),
+        priorityMap: { ...priorityMap },
+        marksMap: { ...marksMap },
         savedAt: new Date().toLocaleString()
       });
       localStorage.setItem("history", JSON.stringify(history.slice(0, 20)));
+      activeHistoryIndex = 0;
       loadHistory();
+    }
+
+    function syncTimetableToHistory() {
+      let history = JSON.parse(localStorage.getItem("history")) || [];
+      if (activeHistoryIndex >= 0 && history[activeHistoryIndex]) {
+        history[activeHistoryIndex].timetable = timetableData;
+        localStorage.setItem("history", JSON.stringify(history));
+        loadHistory();
+      }
     }
 
     function loadHistory() {
       let history = JSON.parse(localStorage.getItem("history")) || [];
-      const list = document.getElementById("historyList");
-      if (!list) return;
-      list.innerHTML = "";
+      const table = document.getElementById("historyTable");
+      if (!table) return;
 
       if (history.length === 0) {
-        list.innerHTML = `<li style="color:var(--text-muted);font-style:italic;">No upload history yet.</li>`;
+        table.innerHTML = `<tr><td style="text-align:center;color:var(--text-muted);padding:22px;">No PDFs uploaded yet.</td></tr>`;
         return;
       }
 
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>PDF Filename</th>
+            <th>Study Units</th>
+            <th>Timetable</th>
+            <th>Upload Time</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody></tbody>`;
+      const tbody = table.querySelector("tbody");
+
       history.forEach((item, index) => {
-        const li = document.createElement("li");
-        li.className = "history-item";
-        li.onclick = () => loadHistoryItem(index);
-        li.innerHTML = `
-      <div>
-        <strong>📄 ${escapeHtml(item.filename)}</strong>
-        <div class="history-meta">${(item.topics || []).length} units • ${escapeHtml(item.savedAt || "Saved")}</div>
-      </div>
-      <span style="color:var(--primary);font-weight:600;font-size:0.84rem;">Load →</span>
-    `;
-        list.appendChild(li);
+        const row = tbody.insertRow();
+        const ttDays = (item.timetable || []).length;
+
+        row.insertCell(0).innerText = index + 1;
+        row.insertCell(1).innerHTML = `<strong>📄 ${escapeHtml(item.filename)}</strong>`;
+        row.insertCell(2).innerText = `${(item.topics || []).length} units`;
+        row.insertCell(3).innerText = ttDays > 0 ? `${ttDays} days` : "—";
+        row.insertCell(4).innerText = item.savedAt || "—";
+
+        const actionCell = row.insertCell(5);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cal-nav-btn";
+        btn.textContent = "Load →";
+        btn.onclick = () => loadHistoryItem(index);
+        actionCell.appendChild(btn);
       });
     }
 
@@ -1958,9 +2211,14 @@
       let history = JSON.parse(localStorage.getItem("history")) || [];
       let item = history[index];
       if (!item) return;
+      activeHistoryIndex = index;
       topicsList = item.topics || [];
       timetableData = item.timetable || [];
-      completedSet.clear();
+      completedSet = new Set(item.completed || []);
+      priorityMap = { ...(item.priorityMap || {}) };
+      marksMap = { ...(item.marksMap || {}) };
+      const tc = document.getElementById("topicCount");
+      if (tc) tc.textContent = topicsList.length > 0 ? `✅ ${topicsList.length} study units loaded from "${item.filename}".` : "";
       renderTopicsTable();
       renderMarksTable();
       renderTimetableFromData();
@@ -1968,6 +2226,31 @@
       updateProgress();
       show('upload');
       showToast(`Loaded "${item.filename}"`);
+    }
+
+    function clearSyllabus() {
+      if (topicsList.length === 0 && timetableData.length === 0) {
+        return showToast("Syllabus is already empty.");
+      }
+      topicsList = [];
+      timetableData = [];
+      completedSet.clear();
+      priorityMap = {};
+      marksMap = {};
+      activeHistoryIndex = -1;
+
+      const tc = document.getElementById("topicCount");
+      if (tc) tc.textContent = "";
+      const fi = document.getElementById("fileInput");
+      if (fi) fi.value = "";
+      updateFileName();
+
+      saveWorkspaceState();
+      renderTopicsTable();
+      renderMarksTable();
+      renderTimetableFromData();
+      updateProgress();
+      showToast("Syllabus cleared.");
     }
 
     async function clearHistory() {
@@ -1980,11 +2263,13 @@
         if (!res.ok) throw new Error(`Server error ${res.status}`);
         const data = await res.json();
         localStorage.removeItem("history");
+        activeHistoryIndex = -1;
+        saveWorkspaceState();
         loadHistory();
         const total = (data.deleted_uploads || 0) + (data.deleted_text_files || 0);
         showToast(`Deleted ${total} file(s) permanently.`);
       } catch (e) {
-        showToast("Could not delete backend files. Make sure FastAPI is running on port 8000.", true);
+        showToast(`Could not delete backend files. Make sure FastAPI is running at ${API_BASE}.`, true);
       }
     }
 
@@ -2009,7 +2294,7 @@
       }
 
       if (filterBar) filterBar.style.display = "flex";
-      table.innerHTML = "<thead><tr><th>#</th><th>Study Unit</th><th>Priority</th><th>Done</th></tr></thead><tbody></tbody>";
+      table.innerHTML = "<thead><tr><th>#</th><th>Study Unit</th><th>Priority</th><th>Done</th><th>Delete</th></tr></thead><tbody></tbody>";
       const tbody = table.querySelector("tbody");
 
       topicsList.forEach((topic, index) => {
@@ -2066,9 +2351,57 @@
           applyTopicFilters();
         };
         row.insertCell(3).appendChild(checkbox);
+
+        const delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-danger";
+        delBtn.style.cssText = "padding:4px 9px;font-size:0.78rem;border-radius:6px;";
+        delBtn.title = "Delete study unit";
+        delBtn.textContent = "🗑️";
+        delBtn.onclick = () => deleteStudyUnit(index);
+        row.insertCell(4).appendChild(delBtn);
       });
 
       applyTopicFilters();
+    }
+
+    function deleteStudyUnit(index) {
+      if (index < 0 || index >= topicsList.length) return;
+      topicsList.splice(index, 1);
+
+      const nextCompleted = new Set();
+      completedSet.forEach(idx => {
+        if (idx < index) nextCompleted.add(idx);
+        else if (idx > index) nextCompleted.add(idx - 1);
+      });
+      completedSet = nextCompleted;
+
+      const nextPriority = {};
+      Object.entries(priorityMap).forEach(([k, v]) => {
+        const idx = parseInt(k, 10);
+        if (idx < index) nextPriority[idx] = v;
+        else if (idx > index) nextPriority[idx - 1] = v;
+      });
+      priorityMap = nextPriority;
+
+      const nextMarks = {};
+      Object.entries(marksMap).forEach(([k, v]) => {
+        const idx = parseInt(k, 10);
+        if (idx < index) nextMarks[idx] = v;
+        else if (idx > index) nextMarks[idx - 1] = v;
+      });
+      marksMap = nextMarks;
+
+      const tc = document.getElementById("topicCount");
+      if (tc) {
+        tc.textContent = topicsList.length > 0 ? `✅ ${topicsList.length} study units remaining.` : "";
+      }
+
+      saveWorkspaceState();
+      renderTopicsTable();
+      renderMarksTable();
+      updateProgress();
+      showToast("Study unit deleted.");
     }
 
     function applyTopicFilters() {
@@ -2088,20 +2421,22 @@
     function renderMarksTable() {
       const table = document.getElementById("marksTable");
       if (!table) return;
-      table.innerHTML = "<thead><tr><th>Study Unit</th><th>Max Marks</th><th>Obtained</th><th>%</th></tr></thead><tbody></tbody>";
+      table.innerHTML = "<thead><tr><th>#</th><th>Study Unit</th><th>Max Marks</th><th>Obtained</th><th>%</th></tr></thead><tbody></tbody><tfoot></tfoot>";
       const tbody = table.querySelector("tbody");
+      const tfoot = table.querySelector("tfoot");
 
       if (topicsList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:16px;">No study units loaded yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:16px;">No study units loaded yet.</td></tr>`;
         return;
       }
 
-      topicsList.slice(0, 5).forEach((topic, i) => {
+      topicsList.forEach((topic, i) => {
         const row = tbody.insertRow();
-        row.insertCell(0).innerText = topic;
-        row.insertCell(1).innerText = "100";
+        row.insertCell(0).innerText = i + 1;
+        row.insertCell(1).innerText = topic;
+        row.insertCell(2).innerText = "100";
 
-        const obtainedCell = row.insertCell(2);
+        const obtainedCell = row.insertCell(3);
         const input = document.createElement("input");
         input.type = "number";
         input.min = "0";
@@ -2113,11 +2448,37 @@
         input.oninput = () => updateMarksPercent(input);
         obtainedCell.appendChild(input);
 
-        const pctCell = row.insertCell(3);
+        const pctCell = row.insertCell(4);
         pctCell.id = `marksPct_${i}`;
         pctCell.style.fontWeight = "700";
         updateMarksPercent(input, false);
       });
+
+      const totalMax = topicsList.length * 100;
+      tfoot.innerHTML = `
+        <tr style="font-weight:700;background:var(--card-alt);">
+          <td colspan="2">Total (${topicsList.length} units)</td>
+          <td>${totalMax}</td>
+          <td id="marksTotalObtained">0</td>
+          <td id="marksTotalPct">0%</td>
+        </tr>`;
+      updateMarksTotal();
+    }
+
+    function updateMarksTotal() {
+      const totalObtEl = document.getElementById("marksTotalObtained");
+      const totalPctEl = document.getElementById("marksTotalPct");
+      if (!totalObtEl || !totalPctEl || topicsList.length === 0) return;
+
+      let sum = 0;
+      for (let i = 0; i < topicsList.length; i++) {
+        sum += Math.min(100, Math.max(0, parseFloat(marksMap[i]) || 0));
+      }
+      const maxTotal = topicsList.length * 100;
+      const pct = maxTotal ? Math.round((sum / maxTotal) * 100) : 0;
+      totalObtEl.textContent = sum;
+      totalPctEl.textContent = pct + "%";
+      totalPctEl.style.color = pct >= 75 ? "#1cc88a" : pct >= 40 ? "#f6c23e" : "#e74a3b";
     }
 
     function updateMarksPercent(input, persist = true) {
@@ -2132,6 +2493,7 @@
         pctCell.textContent = val + "%";
         pctCell.style.color = val >= 75 ? "#1cc88a" : val >= 40 ? "#f6c23e" : "#e74a3b";
       }
+      if (persist) updateMarksTotal();
     }
 
     /* ─────────────────────────────────────────────────────────────────
@@ -2141,7 +2503,7 @@
       if (topicsList.length === 0) return showToast("Please upload and process a syllabus PDF first.", true);
 
       const days = Math.max(1, Math.min(365, parseInt(document.getElementById("days").value) || 36));
-      const units = topicsList.slice(0, TOTAL_UNITS);
+      const units = topicsList;
       const base = Math.floor(units.length / days);
       const extras = units.length % days;
 
@@ -2156,6 +2518,7 @@
       }
 
       saveWorkspaceState();
+      syncTimetableToHistory();
       renderTimetableFromData();
       updateStatsStrip();
       showToast(`Timetable generated across ${timetableData.length} days!`);
@@ -2228,19 +2591,139 @@
       });
     }
 
+    const MONTH_NAMES = [
+      "January", "February", "March", "April", "May", "June",
+      "July", "August", "September", "October", "November", "December"
+    ];
+
+    function initCalendarControls() {
+      const sel = document.getElementById("calMonthSelect");
+      if (sel && sel.options.length === 0) {
+        MONTH_NAMES.forEach((m, idx) => {
+          const opt = document.createElement("option");
+          opt.value = idx;
+          opt.textContent = m;
+          sel.appendChild(opt);
+        });
+      }
+      const yrMenu = document.getElementById("calYearMenu");
+      if (yrMenu && yrMenu.children.length === 0) {
+        for (let y = 1990; y <= 2050; y++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "year-combo-item";
+          btn.dataset.year = y;
+          btn.textContent = y;
+          btn.onmousedown = e => {
+            e.preventDefault();
+            calViewYear = y;
+            closeYearDropdown();
+            renderCalendar();
+          };
+          yrMenu.appendChild(btn);
+        }
+      }
+      const startInput = document.getElementById("planStartInput");
+      if (startInput) startInput.value = planStartDate;
+    }
+
+    function toggleYearDropdown(e) {
+      e.stopPropagation();
+      const menu = document.getElementById("calYearMenu");
+      if (!menu) return;
+      const isOpen = menu.style.display === "block";
+      if (isOpen) {
+        menu.style.display = "none";
+        return;
+      }
+      menu.querySelectorAll(".year-combo-item").forEach(btn => {
+        const active = parseInt(btn.dataset.year, 10) === calViewYear;
+        btn.classList.toggle("active", active);
+        if (active) setTimeout(() => btn.scrollIntoView({ block: "center" }), 0);
+      });
+      menu.style.display = "block";
+    }
+
+    function closeYearDropdown() {
+      const menu = document.getElementById("calYearMenu");
+      if (menu) menu.style.display = "none";
+    }
+
+    function handleYearInputKey(e) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        setCalendarMonthYear();
+        e.target.blur();
+      } else if (e.key === "Escape") {
+        closeYearDropdown();
+        e.target.value = String(calViewYear);
+        e.target.blur();
+      }
+    }
+
+    document.addEventListener("click", e => {
+      const combo = document.getElementById("yearCombo");
+      if (combo && !combo.contains(e.target)) closeYearDropdown();
+    });
+
+    function changeCalendarMonth(delta) {
+      calViewMonth += delta;
+      if (calViewMonth < 0) {
+        calViewMonth = 11;
+        calViewYear -= 1;
+      } else if (calViewMonth > 11) {
+        calViewMonth = 0;
+        calViewYear += 1;
+      }
+      calViewYear = Math.min(2100, Math.max(1900, calViewYear));
+      renderCalendar();
+    }
+
+    function changeCalendarYear(delta) {
+      calViewYear = Math.min(2100, Math.max(1900, calViewYear + delta));
+      renderCalendar();
+    }
+
+    function setCalendarMonthYear() {
+      const sel = document.getElementById("calMonthSelect");
+      const yr = document.getElementById("calYearInput");
+      if (sel) calViewMonth = parseInt(sel.value, 10) || 0;
+      if (yr) calViewYear = Math.min(2100, Math.max(1900, parseInt(yr.value, 10) || new Date().getFullYear()));
+      renderCalendar();
+    }
+
+    function jumpToToday() {
+      const now = new Date();
+      calViewYear = now.getFullYear();
+      calViewMonth = now.getMonth();
+      renderCalendar();
+    }
+
+    function setPlanStartDate(val) {
+      if (!val) return;
+      planStartDate = val;
+      saveWorkspaceState();
+      renderCalendar();
+    }
+
     function renderCalendar() {
+      initCalendarControls();
       const grid = document.getElementById("calendarView");
       const title = document.getElementById("calendarMonthTitle");
+      const sel = document.getElementById("calMonthSelect");
+      const yr = document.getElementById("calYearInput");
       if (!grid) return;
 
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = now.getMonth();
-      const todayDate = now.getDate();
-      const firstDay = new Date(year, month, 1).getDay();
-      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      if (sel) sel.value = String(calViewMonth);
+      if (yr) yr.value = String(calViewYear);
 
-      if (title) title.textContent = now.toLocaleString("default", { month: "long", year: "numeric" });
+      const now = new Date();
+      const isCurrentMonth = now.getFullYear() === calViewYear && now.getMonth() === calViewMonth;
+      const todayDate = now.getDate();
+      const firstDay = new Date(calViewYear, calViewMonth, 1).getDay();
+      const daysInMonth = new Date(calViewYear, calViewMonth + 1, 0).getDate();
+
+      if (title) title.textContent = `${MONTH_NAMES[calViewMonth]} ${calViewYear}`;
       grid.innerHTML = "";
 
       for (let i = 0; i < firstDay; i++) {
@@ -2249,15 +2732,25 @@
         grid.appendChild(empty);
       }
 
+      const [sy, sm, sd] = (planStartDate || now.toISOString().slice(0, 10)).split("-").map(Number);
+      const startUtc = Date.UTC(sy, (sm || 1) - 1, sd || 1);
       const scheduledDays = timetableData.length;
+
       for (let d = 1; d <= daysInMonth; d++) {
         const cell = document.createElement("div");
         cell.className = "cal-cell";
-        if (d === todayDate) cell.classList.add("today");
+        if (isCurrentMonth && d === todayDate) cell.classList.add("today");
 
-        const dayOffset = d - todayDate;
+        const cellUtc = Date.UTC(calViewYear, calViewMonth, d);
+        const dayOffset = Math.round((cellUtc - startUtc) / 86400000);
         const isStudyDay = scheduledDays > 0 && dayOffset >= 0 && dayOffset < scheduledDays;
-        if (isStudyDay) cell.classList.add("highlight");
+        if (isStudyDay) {
+          cell.classList.add("highlight");
+          const dayInfo = timetableData[dayOffset];
+          if (dayInfo && dayInfo.topics) {
+            cell.title = `Day ${dayOffset + 1}: ${dayInfo.topics.length} unit(s)`;
+          }
+        }
 
         cell.innerHTML = `<span>${d}</span>` + (isStudyDay ? `<span class="cal-tag">Day ${dayOffset + 1}</span>` : "");
         grid.appendChild(cell);
@@ -2653,7 +3146,7 @@ ${syllabusCtx}`;
         removeTyping();
         appendBubble("ai",
           `⚠️ ${err.message || "Could not reach the backend."}\n\n` +
-          `Make sure:\n1. FastAPI is running on port 8000\n2. Your ANTHROPIC_API_KEY is configured`
+          `Make sure:\n1. FastAPI is running at ${API_BASE}\n2. Your ANTHROPIC_API_KEY is configured`
         );
       }
 
@@ -2700,12 +3193,14 @@ ${syllabusCtx}`;
       const unitsPerDay = document.getElementById("unitsPerDay");
       function refreshUnitsPerDay() {
         const d = Math.max(1, parseInt(daysInput.value) || 1);
-        unitsPerDay.value = Math.ceil(TOTAL_UNITS / d);
+        const total = topicsList.length || parseInt(document.getElementById("chunkCountInput")?.value, 10) || TOTAL_UNITS;
+        unitsPerDay.value = Math.ceil(total / d);
       }
       daysInput.addEventListener("input", refreshUnitsPerDay);
       refreshUnitsPerDay();
 
       // Restore saved workspace & render
+      refreshStreakOnLoad();
       loadWorkspaceState();
       renderTopicsTable();
       renderMarksTable();
@@ -2715,7 +3210,7 @@ ${syllabusCtx}`;
       loadCopilotSessions();
       renderSessions();
       renderMessages();
-      show('upload');
+      show(localStorage.getItem("study_active_tab") || "upload");
     });
   </script>
 
