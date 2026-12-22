@@ -7,7 +7,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" type="image/png" href="favicon.png">
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
 
   <style>
@@ -982,46 +982,39 @@
    COPILOT PANEL
 ══════════════════════════════════════════════════════════════ */
     .copilot-panel {
-      width: var(--cp-width);
-      min-width: var(--cp-width);
-      background: var(--cp-bg);
+      --cp-bg: #131314;
+      --cp-header: #18191b;
+      --cp-input-bg: #1e1f20;
+      --cp-accent: #8ab4f8;
+      --cp-msg-user: #282a2c;
+      --cp-msg-ai: #1a1c1e;
+      --cp-text: #e3e3e3;
+      --cp-muted: #9aa0a6;
+      --cp-border: #2e3033;
+      width: 365px;
+      min-width: 365px;
+      background: radial-gradient(circle at 85% 8%, rgba(66, 133, 244, 0.09), transparent 42%),
+                  radial-gradient(circle at 15% 22%, rgba(155, 114, 203, 0.08), transparent 45%),
+                  var(--cp-bg);
       display: flex;
       flex-direction: column;
       border-left: 1px solid var(--cp-border);
       position: relative;
-      transition: width 0.25s, min-width 0.25s;
+      transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1), min-width 0.3s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
       overflow: hidden;
     }
 
     .copilot-panel.collapsed {
-      width: 38px;
-      min-width: 38px;
-    }
-
-    .cp-toggle {
-      position: absolute;
-      left: -13px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 13px;
-      height: 48px;
-      background: var(--cp-bg);
-      border: 1px solid var(--cp-border);
-      border-right: none;
-      border-radius: 6px 0 0 6px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--cp-muted);
-      font-size: 9px;
-      z-index: 20;
-      user-select: none;
+      width: 0;
+      min-width: 0;
+      border-left: none;
+      opacity: 0;
+      pointer-events: none;
     }
 
     .cp-header {
       background: var(--cp-header);
-      padding: 12px 14px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1033,19 +1026,27 @@
     .cp-header-title {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       color: var(--cp-text);
-      font-size: 0.84rem;
+      font-size: 0.92rem;
       font-weight: 600;
-      font-family: 'JetBrains Mono', monospace;
+      font-family: 'Space Grotesk', 'Inter', sans-serif;
+      letter-spacing: -0.01em;
     }
 
     .cp-dot {
-      width: 7px;
-      height: 7px;
-      background: #1cc88a;
-      border-radius: 50%;
-      animation: cpPulse 2s ease-in-out infinite;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      background: linear-gradient(135deg, #4285f4, #9b72cb, #d96570);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: cpPulse 2.4s ease-in-out infinite;
     }
 
     @keyframes cpPulse {
@@ -1533,76 +1534,517 @@
         min-width: 190px;
       }
     }
+
+    /* ══════════════════════════════════════════════════════════════
+       MODERN DYNAMIC LMS ENHANCEMENTS & ANIMATIONS
+    ═══════════════════════════════════════════════════════════════ */
+    .main {
+      background:
+        radial-gradient(650px circle at 12% 8%, var(--primary-soft), transparent 60%),
+        radial-gradient(550px circle at 88% 18%, var(--accent-soft), transparent 60%),
+        var(--bg);
+      background-attachment: local;
+      animation: auroraDrift 16s ease-in-out infinite alternate;
+    }
+
+    @keyframes auroraDrift {
+      0%   { background-position: 0% 0%, 100% 0%; }
+      100% { background-position: 8% 10%, 92% 14%; }
+    }
+
+    .sidebar {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sidebar::before {
+      content: "";
+      position: absolute;
+      inset: -40% -40% auto auto;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
+      pointer-events: none;
+    }
+
+    .brand-badge {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .brand-badge::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.35) 50%, transparent 75%);
+      transform: translateX(-100%);
+      animation: badgeShimmer 3.6s ease-in-out infinite;
+    }
+
+    @keyframes badgeShimmer {
+      0%, 55% { transform: translateX(-120%); }
+      100%    { transform: translateX(140%); }
+    }
+
+    .nav-btn {
+      transition: background 0.22s ease, color 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+
+    .nav-btn.active {
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      box-shadow: inset 3px 0 0 var(--accent), 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .stat-card {
+      position: relative;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+      animation: cardRise 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    body.dark .stat-card {
+      background: rgba(24, 30, 48, 0.82);
+    }
+
+    .stat-card:nth-child(1) { animation-delay: 0.03s; }
+    .stat-card:nth-child(2) { animation-delay: 0.08s; }
+    .stat-card:nth-child(3) { animation-delay: 0.13s; }
+    .stat-card:nth-child(4) { animation-delay: 0.18s; }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-4px) scale(1.015);
+      border-color: var(--primary);
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.1);
+    }
+
+    .stat-card:hover::before {
+      opacity: 1;
+    }
+
+    .stat-value {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    @keyframes cardRise {
+      from { opacity: 0; transform: translateY(14px) scale(0.98); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .section {
+      animation: sectionSlide 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes sectionSlide {
+      from { opacity: 0; transform: translateY(10px) scale(0.992); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(14px);
+      transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+
+    body.dark .card {
+      background: rgba(24, 30, 48, 0.86);
+    }
+
+    .card:hover {
+      box-shadow: 0 14px 34px rgba(15, 23, 42, 0.08);
+    }
+
+    .progress-fill {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-fill::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+      transform: translateX(-100%);
+      animation: progressSheen 2.2s ease-in-out infinite;
+    }
+
+    @keyframes progressSheen {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    tbody tr {
+      transition: background 0.18s ease, transform 0.18s ease;
+    }
+
+    tbody tr:hover {
+      background: var(--primary-soft);
+    }
+
+    .cal-cell:not(.empty) {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cal-cell:not(.empty):hover {
+      transform: translateY(-3px) scale(1.03);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .btn-primary, .btn-process, .btn-rebalance {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.2s ease;
+    }
+
+    .btn-primary:hover, .btn-process:hover, .btn-rebalance:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px var(--primary-soft);
+    }
+
+    /* ══════════════════════════════════════════════════════════════
+       SPACEX / TATA MOTORS / ACADEMY INSPIRED TOP-NAV & HERO
+    ═══════════════════════════════════════════════════════════════ */
+    .workspace {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .top-nav {
+      height: 64px;
+      padding: 0 28px;
+      background: rgba(8, 11, 20, 0.94);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .top-nav .brand {
+      padding: 0;
+      margin: 0;
+      border: none;
+      gap: 10px;
+    }
+
+    .top-nav .brand-left {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .top-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .top-nav .nav-btn {
+      width: auto;
+      padding: 8px 14px;
+      border-radius: 6px;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.68);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      position: relative;
+      transform: none;
+      white-space: nowrap;
+    }
+
+    .top-nav .nav-btn::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 2px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-nav .nav-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+      transform: none;
+    }
+
+    .top-nav .nav-btn:hover::after,
+    .top-nav .nav-btn.active::after {
+      transform: scaleX(1);
+    }
+
+    .top-nav .nav-btn.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: none;
+    }
+
+    .top-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .top-nav .theme-swatches {
+      gap: 6px;
+    }
+
+    .top-nav .theme-swatch {
+      width: 18px;
+      height: 18px;
+    }
+
+    .top-nav-pill {
+      padding: 7px 13px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #fff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.76rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .top-nav-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .top-nav-gemini {
+      border-color: rgba(138, 180, 248, 0.4);
+      background: linear-gradient(135deg, rgba(66, 133, 244, 0.18), rgba(155, 114, 203, 0.2));
+      color: #e3e3e3;
+    }
+
+    .top-nav-gemini:hover {
+      border-color: #8ab4f8;
+      box-shadow: 0 0 18px rgba(66, 133, 244, 0.3);
+    }
+
+    .main {
+      flex: 1;
+      padding: 24px 32px 40px;
+      overflow-y: auto;
+    }
+
+    /* Cinematic SpaceX / Tata-inspired Hero Telemetry Header */
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 28px 30px 24px;
+      margin-bottom: 24px;
+      background:
+        radial-gradient(600px circle at 85% 15%, rgba(99, 102, 241, 0.24), transparent 60%),
+        radial-gradient(500px circle at 15% 85%, rgba(16, 185, 129, 0.18), transparent 60%),
+        linear-gradient(135deg, #070a12 0%, #0f172a 55%, #090d18 100%);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.22);
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 85%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #6ee7b7;
+      margin-bottom: 10px;
+    }
+
+    .hero-eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 10px #10b981;
+      animation: cpPulse 2s ease-in-out infinite;
+    }
+
+    .hero-banner h1 {
+      margin: 0;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+
+    .hero-banner p {
+      margin: 8px 0 22px;
+      font-size: 0.92rem;
+      color: rgba(226, 232, 240, 0.76);
+      max-width: 640px;
+    }
+
+    .hero-banner .stats-strip {
+      margin-bottom: 0;
+    }
+
+    .hero-banner .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #fff;
+      box-shadow: none;
+    }
+
+    .hero-banner .stat-card:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .hero-banner .stat-label {
+      color: rgba(203, 213, 225, 0.72);
+    }
+
+    .hero-banner .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      color: #ffffff;
+    }
+
+    .hero-banner .stat-sub {
+      color: #6ee7b7;
+    }
+
+    .toast-container {
+      left: 26px;
+    }
+
+    @media (max-width: 980px) {
+      .top-nav {
+        padding: 0 14px;
+      }
+      .hero-banner h1 {
+        font-size: 1.55rem;
+      }
+    }
   </style>
 </head>
 
 <body>
 
-  <!-- ── Left Sidebar ──────────────────────────────────────────────── -->
-  <div class="sidebar">
-    <div class="brand">
-      <div class="brand-left">📘 Study AI</div>
-      <span class="brand-badge">PRO+</span>
-    </div>
-    <button id="btn-upload" class="nav-btn" onclick="show('upload')">📚 Syllabus</button>
-    <button id="btn-timetable" class="nav-btn" onclick="show('timetable')">🗓️ Timetable</button>
-    <button id="btn-calendar" class="nav-btn" onclick="show('calendar')">📅 Calendar</button>
-    <button id="btn-progress" class="nav-btn" onclick="show('progress')">📈 Progress</button>
-    <button id="btn-history" class="nav-btn" onclick="show('history')">🕘 History</button>
-
-    <div class="theme-picker">
-      <div class="theme-picker-label">Color Theme</div>
-      <div class="theme-swatches">
-        <button class="theme-swatch active" data-theme-opt="violet"
-          style="background:linear-gradient(135deg,#6366f1,#10b981);" title="Violet & Emerald"
-          onclick="setColorTheme('violet')"></button>
-        <button class="theme-swatch" data-theme-opt="ocean" style="background:linear-gradient(135deg,#0ea5e9,#14b8a6);"
-          title="Oceanic Teal" onclick="setColorTheme('ocean')"></button>
-        <button class="theme-swatch" data-theme-opt="rose" style="background:linear-gradient(135deg,#e11d48,#f59e0b);"
-          title="Rose & Sunset" onclick="setColorTheme('rose')"></button>
-        <button class="theme-swatch" data-theme-opt="forest" style="background:linear-gradient(135deg,#059669,#84cc16);"
-          title="Forest Sage" onclick="setColorTheme('forest')"></button>
-        <button class="theme-swatch" data-theme-opt="amber" style="background:linear-gradient(135deg,#d97706,#0d9488);"
-          title="Midnight Amber" onclick="setColorTheme('amber')"></button>
+  <div class="workspace">
+    <!-- ── Sticky Top Glass Navbar ────────────────────────────────── -->
+    <header class="top-nav">
+      <div class="brand">
+        <div class="brand-left">STUDY AI</div>
+        <span class="brand-badge">PRO+</span>
       </div>
-    </div>
 
-    <button id="darkToggleBtn" class="nav-btn dark-toggle-btn" onclick="toggleDark()">🌙 Dark Mode</button>
-  </div>
+      <nav class="top-nav-links">
+        <button id="btn-upload" class="nav-btn" onclick="show('upload')">Syllabus</button>
+        <button id="btn-timetable" class="nav-btn" onclick="show('timetable')">Timetable</button>
+        <button id="btn-calendar" class="nav-btn" onclick="show('calendar')">Calendar</button>
+        <button id="btn-progress" class="nav-btn" onclick="show('progress')">Progress</button>
+        <button id="btn-history" class="nav-btn" onclick="show('history')">History</button>
+      </nav>
 
-  <!-- ── Main Content ──────────────────────────────────────────────── -->
-  <div class="main">
+      <div class="top-nav-right">
+        <div class="theme-swatches">
+          <button class="theme-swatch active" data-theme-opt="violet"
+            style="background:linear-gradient(135deg,#6366f1,#10b981);" title="Violet & Emerald"
+            onclick="setColorTheme('violet')"></button>
+          <button class="theme-swatch" data-theme-opt="ocean" style="background:linear-gradient(135deg,#0ea5e9,#14b8a6);"
+            title="Oceanic Teal" onclick="setColorTheme('ocean')"></button>
+          <button class="theme-swatch" data-theme-opt="rose" style="background:linear-gradient(135deg,#e11d48,#f59e0b);"
+            title="Rose & Sunset" onclick="setColorTheme('rose')"></button>
+          <button class="theme-swatch" data-theme-opt="forest" style="background:linear-gradient(135deg,#059669,#84cc16);"
+            title="Forest Sage" onclick="setColorTheme('forest')"></button>
+          <button class="theme-swatch" data-theme-opt="amber" style="background:linear-gradient(135deg,#d97706,#0d9488);"
+            title="Midnight Amber" onclick="setColorTheme('amber')"></button>
+        </div>
+        <button id="darkToggleBtn" class="top-nav-pill" onclick="toggleDark()">🌙 Dark Mode</button>
+        <button class="top-nav-pill top-nav-gemini" onclick="toggleCopilot()">✦ Google Gemini</button>
+      </div>
+    </header>
 
-    <div class="top-bar">
-      <div class="page-title">
+    <!-- ── Main Content ──────────────────────────────────────────── -->
+    <div class="main">
+
+      <!-- Cinematic Hero Telemetry Banner -->
+      <section class="hero-banner">
+        <div class="hero-eyebrow">
+          <span class="hero-eyebrow-dot"></span>
+          AI STUDY ENGINE • MISSION CONTROL
+        </div>
         <h1 id="sectionHeading">Syllabus &amp; Study Units</h1>
-        <p id="sectionSubheading">Upload your course PDF to generate 36 structured study units.</p>
-      </div>
-    </div>
+        <p id="sectionSubheading">Upload your course PDF to generate structured study units and adaptive schedules.</p>
 
-    <!-- Live KPI Strip -->
-    <div class="stats-strip">
-      <div class="stat-card">
-        <span class="stat-label">Study Units</span>
-        <span class="stat-value" id="statUnits">0</span>
-        <span class="stat-sub">Target: 36 units</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Completed</span>
-        <span class="stat-value" id="statDone">0%</span>
-        <span class="stat-sub" id="statDoneSub">0 of 0 done</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Study Plan</span>
-        <span class="stat-value" id="statDays">0d</span>
-        <span class="stat-sub">Scheduled days</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">Daily Streak</span>
-        <span class="stat-value" id="statStreak">0 🔥</span>
-        <span class="stat-sub">Active study days</span>
-      </div>
-    </div>
+        <div class="stats-strip">
+          <div class="stat-card">
+            <span class="stat-label">Study Units</span>
+            <span class="stat-value" id="statUnits">0</span>
+            <span class="stat-sub">Target: 36 units</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Completed</span>
+            <span class="stat-value" id="statDone">0%</span>
+            <span class="stat-sub" id="statDoneSub">0 of 0 done</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Study Plan</span>
+            <span class="stat-value" id="statDays">0d</span>
+            <span class="stat-sub">Scheduled days</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Daily Streak</span>
+            <span class="stat-value" id="statStreak">0 🔥</span>
+            <span class="stat-sub">Active study days</span>
+          </div>
+        </div>
+      </section>
 
     <!-- Syllabus -->
     <div id="upload" class="section">
@@ -1780,6 +2222,7 @@
     </div>
 
   </div><!-- /main -->
+  </div><!-- /workspace -->
 
   <!-- ── Toast Container ───────────────────────────────────────────── -->
   <div class="toast-container" id="toastContainer"></div>
@@ -1789,20 +2232,15 @@
 ═══════════════════════════════════════════════════════════════ -->
   <div class="copilot-panel" id="copilotPanel">
 
-    <div class="cp-toggle" id="cpToggle" onclick="toggleCopilot()" title="Toggle Copilot">◀</div>
-
-    <div class="cp-collapsed-label" onclick="toggleCopilot()">
-      <span>Study Copilot</span>
-    </div>
-
     <div class="cp-header">
       <div class="cp-header-title">
-        <div class="cp-dot"></div>
-        Study Copilot
+        <div class="cp-dot">✦</div>
+        Google Gemini
       </div>
       <div class="cp-header-btns">
-        <button class="cp-icon-btn" title="Clear chat" onclick="clearChat()">🗑</button>
         <button class="cp-icon-btn" title="New session" onclick="newSession()">＋</button>
+        <button class="cp-icon-btn" title="Clear chat" onclick="clearChat()">🗑</button>
+        <button class="cp-icon-btn" title="Close Google Gemini" onclick="toggleCopilot(false)">✕</button>
       </div>
     </div>
 
@@ -1988,7 +2426,7 @@
 
       localStorage.setItem("study_active_tab", id);
 
-      document.querySelectorAll('.sidebar .nav-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.top-nav .nav-btn').forEach(b => b.classList.remove('active'));
       const btn = document.getElementById('btn-' + id);
       if (btn) btn.classList.add('active');
 
@@ -2800,12 +3238,11 @@
     /* ═══════════════════════════════════════════════════════════════
        COPILOT PANEL
     ═══════════════════════════════════════════════════════════════ */
-    function toggleCopilot() {
-      isCopilotOpen = !isCopilotOpen;
+    function toggleCopilot(forceState) {
+      isCopilotOpen = typeof forceState === "boolean" ? forceState : !isCopilotOpen;
       const panel = document.getElementById("copilotPanel");
-      const toggle = document.getElementById("cpToggle");
-      panel.classList.toggle("collapsed", !isCopilotOpen);
-      toggle.textContent = isCopilotOpen ? "◀" : "▶";
+      if (panel) panel.classList.toggle("collapsed", !isCopilotOpen);
+      localStorage.setItem("study_gemini_open", isCopilotOpen ? "1" : "0");
     }
 
     function saveCopilotSessions() {
@@ -2992,7 +3429,7 @@
       if (msgs.length === 0) {
         container.innerHTML = `
       <div class="cp-welcome">
-        <h4>// Study Copilot</h4>
+        <h4>✦ Google Gemini</h4>
         Ask me anything about your syllabus, timetable, or study strategy.
         I'm fully aware of your loaded topics.
         <div class="cp-suggestions">
@@ -3022,9 +3459,9 @@
       label.className = "cp-msg-label";
       const av = document.createElement("span");
       av.className = "cp-avatar";
-      av.textContent = role === "user" ? "U" : "AI";
+      av.textContent = role === "user" ? "U" : "✦";
       label.appendChild(av);
-      label.appendChild(document.createTextNode(role === "user" ? "You" : "Copilot"));
+      label.appendChild(document.createTextNode(role === "user" ? "You" : "Google Gemini"));
 
       const bubble = document.createElement("div");
       bubble.className = "cp-bubble";
@@ -3054,7 +3491,7 @@
       wrap.className = "cp-msg ai cp-typing";
       wrap.id = "cpTyping";
       wrap.innerHTML = `
-    <div class="cp-msg-label"><span class="cp-avatar" style="background:#1cc88a;color:#0a0a0a;">AI</span>Copilot</div>
+    <div class="cp-msg-label"><span class="cp-avatar" style="background:linear-gradient(135deg,#4285f4,#9b72cb,#d96570);color:#fff;">✦</span>Google Gemini</div>
     <div class="cp-bubble">
       <div class="cp-dot-bounce"></div>
       <div class="cp-dot-bounce"></div>
@@ -3112,7 +3549,7 @@
         ? `The student's syllabus has these ${topicsList.length} study units:\n${topicsList.map((t, i) => `${i + 1}. ${t}`).join("\n")}`
         : "No syllabus has been uploaded yet.";
 
-      const systemPrompt = `You are a smart, concise Study Copilot embedded in an AI Study Planner.
+      const systemPrompt = `You are Google Gemini, a smart, concise study assistant embedded in an AI Study Planner.
 Help the student understand their syllabus, plan timetables, and study effectively.
 Be practical, encouraging, and keep answers under 200 words unless a detailed breakdown is needed.
 
@@ -3210,6 +3647,7 @@ ${syllabusCtx}`;
       loadCopilotSessions();
       renderSessions();
       renderMessages();
+      if (localStorage.getItem("study_gemini_open") === "0") toggleCopilot(false);
       show(localStorage.getItem("study_active_tab") || "upload");
     });
   </script>
