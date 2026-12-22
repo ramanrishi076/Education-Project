@@ -2,6 +2,7 @@ from fastapi import FastAPI, UploadFile, File, HTTPException, Header
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
+import asyncio
 import shutil
 import os
 import fitz
@@ -33,14 +34,15 @@ def _client_dir(base_folder: str, client_id: Optional[str]) -> str:
     os.makedirs(path, exist_ok=True)
     return path
 
-# ── Put your Anthropic API key here ──────────────────────────────
+# ── Put your Gemini API key in backend/.env ──────────────────────
 try:
     from dotenv import load_dotenv
     load_dotenv()
 except ImportError:
     pass
 
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "")
+GEMINI_MODEL   = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 # ─────────────────────────────────────────────────────────────────
 
 
@@ -194,7 +196,7 @@ async def upload_file(
 # ==============================
 # Chat proxy  →  /chat
 # Receives messages from the frontend and forwards them to
-# the Anthropic API on the server side, avoiding browser CORS.
+# the Google Gemini API on the server side, avoiding browser CORS.
 # ==============================
 class ChatMessage(BaseModel):
     role:    str   # "user" | "assistant"
@@ -206,38 +208,64 @@ class ChatRequest(BaseModel):
 
 @app.post("/chat")
 async def chat(req: ChatRequest):
-    if not ANTHROPIC_API_KEY or "REPLACE_WITH_YOUR_KEY" in ANTHROPIC_API_KEY:
+    if not GEMINI_API_KEY or "REPLACE_WITH_YOUR_KEY" in GEMINI_API_KEY:
         raise HTTPException(
             status_code=500,
-            detail="Anthropic API key not configured. Open main.py and set ANTHROPIC_API_KEY."
+            detail="Gemini API key not configured. Set GEMINI_API_KEY in backend/.env."
         )
 
+    contents = [
+        {
+            "role": "model" if m.role == "assistant" else "user",
+            "parts": [{"text": m.content}],
+        }
+        for m in req.messages
+    ]
+
     payload = {
-        "model":      "claude-opus-4-5",
-        "max_tokens": 1000,
-        "system":     req.system,
-        "messages":   [{"role": m.role, "content": m.content} for m in req.messages],
+        "systemInstruction": {"parts": [{"text": req.system}]},
+        "contents": contents,
+        "generationConfig": {"maxOutputTokens": 1000},
     }
 
     async with httpx.AsyncClient(timeout=60) as client:
-        response = await client.post(
-            "https://api.anthropic.com/v1/messages",
-            headers={
-                "x-api-key":         ANTHROPIC_API_KEY,
-                "anthropic-version": "2023-06-01",
-                "content-type":      "application/json",
-            },
-            json=payload,
-        )
+        candidate_models = list(dict.fromkeys([
+            GEMINI_MODEL,
+            "gemini-3.1-flash-lite",
+            "gemini-3.5-flash",
+            "gemini-flash-lite-latest",
+        ]))
+        response = None
+        for idx, model_name in enumerate(candidate_models):
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent"
+            response = await client.post(
+                url,
+                headers={
+                    "x-goog-api-key": GEMINI_API_KEY,
+                    "content-type":   "application/json",
+                },
+                json=payload,
+            )
+            if response.status_code == 200:
+                break
+            if response.status_code in (404, 429, 503) and idx < len(candidate_models) - 1:
+                await asyncio.sleep(0.6)
+                continue
+            break
 
     if response.status_code != 200:
         raise HTTPException(
             status_code=response.status_code,
-            detail=f"Anthropic API error: {response.text}"
+            detail=f"Gemini API error: {response.text}"
         )
 
-    data  = response.json()
-    reply = "".join(block.get("text", "") for block in data.get("content", []))
+    data = response.json()
+    candidates = data.get("candidates", [])
+    if not candidates:
+        return {"reply": "Sorry, Gemini did not return a response."}
+
+    parts = candidates[0].get("content", {}).get("parts", [])
+    reply = "".join(p.get("text", "") for p in parts) or "Sorry, I couldn't get a response."
     return {"reply": reply}
 
 
