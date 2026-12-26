@@ -5,7 +5,13 @@
   <meta charset="UTF-8">
   <title>AI Study Planner Pro+</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <link rel="icon" type="image/png" href="favicon.png">
+  <script>
+    if (!localStorage.getItem("study_auth_token")) {
+      window.location.replace("auth.html?mode=login");
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2">
+  <link rel="icon" type="image/png" href="favicon.png?v=2">
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet">
@@ -1970,10 +1976,701 @@
         font-size: 1.55rem;
       }
     }
+
+    /* ── Cinematic Opening Splash Animation ─────────────────────── */
+    .lms-intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: grid;
+      place-items: center;
+      background: transparent;
+      color: #ffffff;
+      overflow: hidden;
+      perspective: 1200px;
+    }
+
+    .lms-intro-shutter-top,
+    .lms-intro-shutter-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 50.5%;
+      background:
+        radial-gradient(620px circle at 25% 50%, var(--primary-soft), transparent 62%),
+        radial-gradient(560px circle at 75% 50%, var(--accent-soft), transparent 62%),
+        linear-gradient(135deg, #060914 0%, #0d1428 55%, #070b16 100%);
+      z-index: 0;
+      transition: transform 1.45s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.6s ease 0.9s;
+      will-change: transform, opacity;
+    }
+
+    .lms-intro-shutter-top {
+      top: 0;
+      border-bottom: 1px solid rgba(110, 231, 183, 0.28);
+      box-shadow: 0 8px 40px rgba(99, 102, 241, 0.35);
+    }
+
+    .lms-intro-shutter-bottom {
+      bottom: 0;
+      border-top: 1px solid rgba(99, 102, 241, 0.28);
+      box-shadow: 0 -8px 40px rgba(16, 185, 129, 0.35);
+    }
+
+    .lms-intro-overlay.is-parting .lms-intro-shutter-top {
+      transform: translateY(-104%);
+      opacity: 0;
+    }
+
+    .lms-intro-overlay.is-parting .lms-intro-shutter-bottom {
+      transform: translateY(104%);
+      opacity: 0;
+    }
+
+    .lms-intro-overlay.is-leaving .lms-intro-core,
+    .lms-intro-overlay.is-leaving .lms-intro-skip,
+    .lms-intro-overlay.is-leaving .lms-intro-canvas,
+    .lms-intro-overlay.is-leaving .lms-intro-horizon,
+    .lms-intro-overlay.is-leaving .lms-intro-scanline,
+    .lms-intro-overlay.is-leaving .lms-intro-aurora {
+      opacity: 0;
+      transform: scale(1.04) translateY(-10px);
+      transition: opacity 0.85s cubic-bezier(0.4, 0, 0.2, 1), transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .lms-intro-overlay.is-hidden {
+      pointer-events: none;
+    }
+
+    .lms-intro-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .lms-intro-aurora {
+      position: absolute;
+      width: 56vw;
+      height: 56vw;
+      max-width: 680px;
+      max-height: 680px;
+      border-radius: 50%;
+      filter: blur(90px);
+      opacity: 0.28;
+      z-index: 1;
+      pointer-events: none;
+      background: radial-gradient(circle, var(--primary) 0%, var(--accent) 55%, transparent 72%);
+      animation: introAurora 5s ease-in-out infinite alternate;
+    }
+
+    .lms-intro-horizon {
+      position: absolute;
+      left: -25%;
+      right: -25%;
+      bottom: -14%;
+      height: 58%;
+      z-index: 1;
+      pointer-events: none;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 46px 46px;
+      transform: perspective(560px) rotateX(68deg);
+      transform-origin: center bottom;
+      mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.7) 55%, #000 100%);
+      animation: introGridMove 2.2s linear infinite;
+    }
+
+    .lms-intro-scanline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 2px;
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent, var(--primary), #ffffff, var(--accent), transparent);
+      box-shadow: 0 0 26px 4px var(--primary);
+      opacity: 0.65;
+      animation: introScan 2.3s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+
+    .lms-intro-shockwave {
+      position: absolute;
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      box-shadow: 0 0 40px var(--primary), inset 0 0 24px var(--accent);
+      opacity: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .lms-intro-shockwave.is-fired {
+      animation: introShock 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .lms-intro-core {
+      position: relative;
+      z-index: 4;
+      width: min(500px, 90vw);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: introRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Triple 3D Orbital Core */
+    .lms-intro-emblem {
+      position: relative;
+      width: 124px;
+      height: 124px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 22px;
+      transform-style: preserve-3d;
+    }
+
+    .lms-intro-orbit {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .lms-intro-orbit.o1 {
+      border-top: 2px solid var(--primary);
+      border-right: 2px solid var(--accent);
+      animation: introOrbit1 1.8s linear infinite;
+    }
+
+    .lms-intro-orbit.o2 {
+      inset: 8px;
+      border-bottom: 2px solid var(--accent);
+      border-left: 2px solid #ffffff;
+      animation: introOrbit2 2.4s linear infinite;
+    }
+
+    .lms-intro-orbit.o3 {
+      inset: -12px;
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      animation: introSpinRev 6s linear infinite;
+    }
+
+    .lms-intro-orbit .sat {
+      position: absolute;
+      top: -4px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 14px var(--accent), 0 0 24px var(--primary);
+    }
+
+    .lms-intro-badge {
+      width: 60px;
+      height: 60px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+      display: grid;
+      place-items: center;
+      font-size: 1.65rem;
+      font-weight: 700;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 42px rgba(99, 102, 241, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+      animation: introPulse 1.5s ease-in-out infinite;
+    }
+
+    .lms-intro-badge::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -80%;
+      width: 60%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: rotate(25deg);
+      animation: introGlint 1.8s ease-in-out infinite;
+    }
+
+    /* Kinetic Typography */
+    .lms-intro-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.1rem, 5vw, 2.9rem);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .lms-intro-letters {
+      display: inline-flex;
+      perspective: 600px;
+    }
+
+    .lms-intro-letters span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(18px) rotateX(-70deg) scale(0.8);
+      animation: introLetterIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      background: linear-gradient(90deg, #ffffff 0%, #e2e8f0 45%, #ffffff 70%, #6ee7b7 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .lms-intro-letters span.space {
+      width: 0.35em;
+    }
+
+    .lms-intro-pro {
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.55);
+      color: #6ee7b7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      box-shadow: 0 0 22px rgba(16, 185, 129, 0.32);
+      opacity: 0;
+      animation: introChipPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s forwards;
+    }
+
+    .lms-intro-kicker {
+      margin-top: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      letter-spacing: 0.2em;
+      color: rgba(203, 213, 225, 0.82);
+      opacity: 0;
+      animation: introFadeUp 0.5s ease 0.35s forwards;
+    }
+
+    /* Telemetry HUD Chips */
+    .lms-intro-chips {
+      margin-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .lms-hud-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.64rem;
+      letter-spacing: 0.08em;
+      color: rgba(226, 232, 240, 0.65);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      opacity: 0;
+      transform: translateY(10px) scale(0.92);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .lms-hud-chip.is-ready {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      color: #ffffff;
+      border-color: rgba(110, 231, 183, 0.55);
+      background: rgba(16, 185, 129, 0.14);
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.2);
+    }
+
+    .lms-hud-chip i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .lms-intro-bar-wrap {
+      margin-top: 22px;
+      width: min(360px, 86%);
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .lms-intro-bar-fill {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--primary), #ffffff, var(--accent));
+      box-shadow: 0 0 18px var(--accent);
+      transition: width 0.14s ease-out;
+    }
+
+    .lms-intro-status-row {
+      margin-top: 10px;
+      width: min(360px, 86%);
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      color: rgba(148, 163, 184, 0.92);
+    }
+
+    .lms-intro-skip {
+      position: absolute;
+      right: 24px;
+      bottom: 22px;
+      z-index: 6;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.8);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+
+    .lms-intro-skip:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+
+    /* Staggered Dashboard Cascade on Reveal */
+    body.intro-active .workspace,
+    body.intro-active .copilot-panel {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+
+    body.intro-active .hero-banner,
+    body.intro-active .top-nav,
+    body.intro-active .stat-card {
+      opacity: 0;
+      transform: translateY(22px);
+    }
+
+    .workspace,
+    .copilot-panel {
+      transition: opacity 1.05s cubic-bezier(0.22, 1, 0.36, 1), transform 1.15s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-nav {
+      transition: opacity 0.9s ease 0.15s, transform 0.95s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+    }
+
+    .hero-banner {
+      transition: opacity 0.95s ease 0.25s, transform 1.05s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    }
+
+    .hero-banner .stat-card {
+      transition: opacity 0.75s ease, transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease, border-color 0.25s ease;
+    }
+    .hero-banner .stat-card:nth-child(1) { transition-delay: 0.32s; }
+    .hero-banner .stat-card:nth-child(2) { transition-delay: 0.44s; }
+    .hero-banner .stat-card:nth-child(3) { transition-delay: 0.56s; }
+    .hero-banner .stat-card:nth-child(4) { transition-delay: 0.68s; }
+
+    @keyframes introRise {
+      from { opacity: 0; transform: translateY(22px) scale(0.94); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes introAurora {
+      0%   { transform: translate(-12%, -8%) scale(1); }
+      100% { transform: translate(12%, 8%) scale(1.18); }
+    }
+
+    @keyframes introGridMove {
+      from { background-position: 0 0; }
+      to   { background-position: 0 46px; }
+    }
+
+    @keyframes introScan {
+      0%   { top: -4%; opacity: 0; }
+      15%  { opacity: 0.75; }
+      85%  { opacity: 0.75; }
+      100% { top: 104%; opacity: 0; }
+    }
+
+    @keyframes introOrbit1 {
+      0%   { transform: rotateX(62deg) rotateY(-18deg) rotateZ(0deg); }
+      100% { transform: rotateX(62deg) rotateY(-18deg) rotateZ(360deg); }
+    }
+
+    @keyframes introOrbit2 {
+      0%   { transform: rotateX(-55deg) rotateY(28deg) rotateZ(360deg); }
+      100% { transform: rotateX(-55deg) rotateY(28deg) rotateZ(0deg); }
+    }
+
+    @keyframes introSpinRev {
+      to { transform: rotate(-360deg); }
+    }
+
+    @keyframes introPulse {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.08); }
+    }
+
+    @keyframes introGlint {
+      0%   { left: -90%; }
+      55%  { left: 140%; }
+      100% { left: 140%; }
+    }
+
+    @keyframes introLetterIn {
+      to { opacity: 1; transform: translateY(0) rotateX(0deg) scale(1); }
+    }
+
+    @keyframes introChipPop {
+      from { opacity: 0; transform: scale(0.75) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    @keyframes introFadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes introShock {
+      0%   { transform: scale(0.5); opacity: 0.95; }
+      100% { transform: scale(14); opacity: 0; }
+    }
+
+    /* ── Auth Nav Controls ──────────────────────────────────────── */
+    .auth-nav-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .auth-link-btn,
+    .auth-link-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+    }
+
+    .auth-link-btn {
+      border: 1px solid var(--border);
+      color: var(--text);
+      background: var(--card);
+    }
+
+    .auth-link-btn:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .auth-link-primary {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 4px 14px var(--primary-soft);
+    }
+
+    .auth-link-primary:hover {
+      transform: translateY(-1px);
+    }
+
+    .auth-user-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 11px 4px 5px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .auth-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    .auth-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .auth-dropdown {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 220px;
+      padding: 10px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.22);
+      z-index: 1200;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .auth-dropdown.is-open { display: flex; }
+
+    .auth-dropdown-meta {
+      padding: 6px 8px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .auth-dropdown-meta strong {
+      display: block;
+      font-size: 0.84rem;
+      color: var(--text);
+    }
+
+    .auth-dropdown-meta span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .auth-dropdown a,
+    .auth-dropdown button {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .auth-dropdown a:hover,
+    .auth-dropdown button:hover {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .auth-dropdown .auth-logout-btn:hover {
+      background: rgba(231, 74, 59, 0.14);
+      color: var(--danger);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .lms-intro-orbit,
+      .lms-intro-badge,
+      .lms-intro-badge::after,
+      .lms-intro-horizon,
+      .lms-intro-scanline,
+      .lms-intro-aurora,
+      .lms-intro-core,
+      .lms-intro-letters span,
+      .lms-intro-pro,
+      .lms-intro-kicker {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .lms-intro-shutter-top,
+      .lms-intro-shutter-bottom,
+      .workspace,
+      .copilot-panel,
+      .top-nav,
+      .hero-banner,
+      .hero-banner .stat-card {
+        transition-duration: 0.2s !important;
+        transition-delay: 0s !important;
+      }
+    }
   </style>
 </head>
 
-<body>
+<body class="intro-active">
+  <!-- Cinematic Opening Splash Animation -->
+  <div id="lmsIntroOverlay" class="lms-intro-overlay" aria-hidden="true">
+    <div class="lms-intro-shutter-top"></div>
+    <div class="lms-intro-shutter-bottom"></div>
+    <div class="lms-intro-aurora"></div>
+    <div class="lms-intro-horizon"></div>
+    <div class="lms-intro-scanline"></div>
+    <canvas id="lmsIntroCanvas" class="lms-intro-canvas"></canvas>
+    <div id="lmsIntroShockwave" class="lms-intro-shockwave"></div>
+
+    <div class="lms-intro-core">
+      <div class="lms-intro-emblem">
+        <div class="lms-intro-orbit o3"></div>
+        <div class="lms-intro-orbit o1"><span class="sat"></span></div>
+        <div class="lms-intro-orbit o2"><span class="sat"></span></div>
+        <div class="lms-intro-badge">✦</div>
+      </div>
+
+      <div class="lms-intro-brand">
+        <div class="lms-intro-letters" id="lmsIntroLetters">
+          <span style="animation-delay:0.05s">S</span>
+          <span style="animation-delay:0.10s">T</span>
+          <span style="animation-delay:0.15s">U</span>
+          <span style="animation-delay:0.20s">D</span>
+          <span style="animation-delay:0.25s">Y</span>
+          <span class="space"></span>
+          <span style="animation-delay:0.32s">A</span>
+          <span style="animation-delay:0.37s">I</span>
+        </div>
+        <span class="lms-intro-pro">PRO+</span>
+      </div>
+
+      <div class="lms-intro-kicker">AI STUDY ENGINE &bull; MISSION CONTROL</div>
+
+      <div class="lms-intro-chips">
+        <span class="lms-hud-chip" id="hudChip1"><i></i>PDF CHUNKER</span>
+        <span class="lms-hud-chip" id="hudChip2"><i></i>TIMETABLE ENGINE</span>
+        <span class="lms-hud-chip" id="hudChip3"><i></i>GEMINI STUDY AI</span>
+      </div>
+
+      <div class="lms-intro-bar-wrap">
+        <div id="lmsIntroBar" class="lms-intro-bar-fill"></div>
+      </div>
+      <div class="lms-intro-status-row">
+        <span id="lmsIntroStatus">Booting Neural Grid...</span>
+        <span id="lmsIntroPct">0%</span>
+      </div>
+    </div>
+
+    <button id="lmsIntroSkip" class="lms-intro-skip" type="button">Skip &rarr;</button>
+  </div>
 
   <div class="workspace">
     <!-- ── Sticky Top Glass Navbar ────────────────────────────────── -->
@@ -2007,6 +2704,10 @@
         </div>
         <button id="darkToggleBtn" class="top-nav-pill" onclick="toggleDark()">🌙 Dark Mode</button>
         <button class="top-nav-pill top-nav-gemini" onclick="toggleCopilot()">✦ Google Gemini</button>
+        <div id="authNavSlot" class="auth-nav-wrap">
+          <a href="auth.html?mode=login" class="auth-link-btn">Sign In</a>
+          <a href="auth.html?mode=register" class="auth-link-primary">Create Account</a>
+        </div>
       </div>
     </header>
 
@@ -2317,7 +3018,27 @@
 
     const API_BASE = resolveApiBase();
 
+    function getAuthToken() {
+      return localStorage.getItem("study_auth_token") || "";
+    }
+
+    function getCurrentUser() {
+      try {
+        const raw = localStorage.getItem("study_user");
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function scopedKey(base) {
+      const user = getCurrentUser();
+      return user && user.client_id ? `${base}_${user.client_id}` : base;
+    }
+
     function getClientId() {
+      const user = getCurrentUser();
+      if (user && user.client_id) return user.client_id;
       let cid = localStorage.getItem("study_client_id");
       if (!cid) {
         cid = (window.crypto && crypto.randomUUID)
@@ -2326,6 +3047,154 @@
         localStorage.setItem("study_client_id", cid);
       }
       return cid;
+    }
+
+    let _syncTimer = null;
+    function scheduleWorkspaceSync() {
+      const token = getAuthToken();
+      if (!token) return;
+      clearTimeout(_syncTimer);
+      _syncTimer = setTimeout(async () => {
+        try {
+          const stateBundle = {
+            study_state: JSON.parse(localStorage.getItem(scopedKey("study_state")) || "null"),
+            history: JSON.parse(localStorage.getItem(scopedKey("history")) || "[]"),
+            copilot: JSON.parse(localStorage.getItem(scopedKey("study_copilot_sessions")) || "null"),
+            streak: parseInt(localStorage.getItem(scopedKey("study_streak")) || "0", 10),
+            last_day: localStorage.getItem(scopedKey("study_last_day")) || null
+          };
+          await fetch(`${API_BASE}/workspace`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ state: stateBundle })
+          });
+        } catch (_) { }
+      }, 450);
+    }
+
+    function renderAuthNav() {
+      const slot = document.getElementById("authNavSlot");
+      if (!slot) return;
+      const user = getCurrentUser();
+      if (!user || !getAuthToken()) {
+        slot.innerHTML = `
+          <a href="auth.html?mode=login" class="auth-link-btn">Sign In</a>
+          <a href="auth.html?mode=register" class="auth-link-primary">Create Account</a>
+        `;
+        return;
+      }
+
+      const first = (user.name || "U").trim().split(/\s+/)[0];
+      const initial = first.charAt(0).toUpperCase();
+      const avatarHtml = user.avatar_data && user.avatar_data.startsWith("data:image/")
+        ? `<img src="${user.avatar_data}" alt="${escapeHtml(first)}" />`
+        : escapeHtml(initial);
+      slot.innerHTML = `
+        <button type="button" id="authUserBtn" class="auth-user-btn" aria-expanded="false">
+          <span class="auth-avatar">${avatarHtml}</span>
+          <span>${escapeHtml(first)}</span>
+          <span>▾</span>
+        </button>
+        <div id="authDropdown" class="auth-dropdown" role="menu">
+          <div class="auth-dropdown-meta">
+            <strong>${escapeHtml(user.name)}</strong>
+            <span>${escapeHtml(user.email)}</span>
+          </div>
+          <a href="profile.html">My Profile</a>
+          <a href="auth.html?mode=login">Switch Account</a>
+          <button type="button" id="authLogoutBtn" class="auth-logout-btn">Sign Out</button>
+        </div>
+      `;
+
+      const userBtn = document.getElementById("authUserBtn");
+      const dropdown = document.getElementById("authDropdown");
+      userBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = dropdown.classList.toggle("is-open");
+        userBtn.setAttribute("aria-expanded", String(open));
+      });
+      document.addEventListener("click", () => {
+        dropdown?.classList.remove("is-open");
+        userBtn?.setAttribute("aria-expanded", "false");
+      });
+      document.getElementById("authLogoutBtn")?.addEventListener("click", signOutUser);
+    }
+
+    function handleUnauthorized() {
+      localStorage.removeItem("study_auth_token");
+      localStorage.removeItem("study_user");
+      localStorage.removeItem("study_client_id");
+      window.location.replace("auth.html?mode=login");
+    }
+
+    async function signOutUser() {
+      const token = getAuthToken();
+      if (token) {
+        fetch(`${API_BASE}/auth/logout`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` }
+        }).catch(() => {});
+      }
+      localStorage.removeItem("study_auth_token");
+      localStorage.removeItem("study_user");
+      localStorage.removeItem("study_client_id");
+      showToast("Signed out.");
+      setTimeout(() => window.location.replace("auth.html?mode=login"), 300);
+    }
+
+    async function verifyAndHydrateAuth() {
+      const token = getAuthToken();
+      if (!token) {
+        handleUnauthorized();
+        return false;
+      }
+      renderAuthNav();
+      try {
+        const meRes = await fetch(`${API_BASE}/auth/me`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (!meRes.ok) {
+          handleUnauthorized();
+          return false;
+        }
+        const meData = await meRes.json();
+        if (meData.user) {
+          localStorage.setItem("study_user", JSON.stringify(meData.user));
+          localStorage.setItem("study_client_id", meData.user.client_id);
+          renderAuthNav();
+        }
+        const wsRes = await fetch(`${API_BASE}/workspace`, {
+          headers: { "Authorization": `Bearer ${token}` }
+        });
+        if (wsRes.ok) {
+          const wsData = await wsRes.json();
+          const st = wsData.state;
+          if (st && typeof st === "object") {
+            if (st.study_state) localStorage.setItem(scopedKey("study_state"), JSON.stringify(st.study_state));
+            if (Array.isArray(st.history)) localStorage.setItem(scopedKey("history"), JSON.stringify(st.history));
+            if (st.copilot) localStorage.setItem(scopedKey("study_copilot_sessions"), JSON.stringify(st.copilot));
+            if (typeof st.streak === "number") localStorage.setItem(scopedKey("study_streak"), String(st.streak));
+            if (st.last_day) localStorage.setItem(scopedKey("study_last_day"), st.last_day);
+            streak = parseInt(localStorage.getItem(scopedKey("study_streak")) || "0", 10);
+            loadWorkspaceState();
+            renderTopicsTable();
+            renderMarksTable();
+            renderTimetableFromData();
+            updateProgress();
+            loadHistory();
+            loadCopilotSessions();
+            renderSessions();
+            renderMessages();
+          }
+        }
+        return true;
+      } catch (_) {
+        showToast(`Cannot verify session at ${API_BASE}.`, true);
+        return false;
+      }
     }
 
     /* ── App State ─────────────────────────────────────────────────── */
@@ -2338,7 +3207,7 @@
     let calViewYear = new Date().getFullYear();
     let calViewMonth = new Date().getMonth();
     let planStartDate = new Date().toISOString().slice(0, 10);
-    let streak = parseInt(localStorage.getItem("study_streak") || "0", 10);
+    let streak = parseInt(localStorage.getItem(scopedKey("study_streak")) || "0", 10);
     const TOTAL_UNITS = 36;
 
     /* ── Copilot State ─────────────────────────────────────────────── */
@@ -2375,7 +3244,7 @@
 
     function saveWorkspaceState() {
       const completedArr = Array.from(completedSet);
-      localStorage.setItem("study_state", JSON.stringify({
+      localStorage.setItem(scopedKey("study_state"), JSON.stringify({
         topicsList,
         timetableData,
         completed: completedArr,
@@ -2387,22 +3256,23 @@
 
       if (activeHistoryIndex >= 0) {
         try {
-          const history = JSON.parse(localStorage.getItem("history")) || [];
+          const history = JSON.parse(localStorage.getItem(scopedKey("history"))) || [];
           if (history[activeHistoryIndex]) {
             history[activeHistoryIndex].topics = topicsList;
             history[activeHistoryIndex].timetable = timetableData;
             history[activeHistoryIndex].completed = completedArr;
             history[activeHistoryIndex].priorityMap = { ...priorityMap };
             history[activeHistoryIndex].marksMap = { ...marksMap };
-            localStorage.setItem("history", JSON.stringify(history));
+            localStorage.setItem(scopedKey("history"), JSON.stringify(history));
           }
         } catch (_) { }
       }
+      scheduleWorkspaceSync();
     }
 
     function loadWorkspaceState() {
       try {
-        const raw = localStorage.getItem("study_state");
+        const raw = localStorage.getItem(scopedKey("study_state"));
         if (!raw) return;
         const s = JSON.parse(raw);
         topicsList = s.topicsList || [];
@@ -2487,16 +3357,16 @@
 
     function refreshStreakOnLoad() {
       const today = getLocalDayStr();
-      const last = localStorage.getItem("study_last_day");
+      const last = localStorage.getItem(scopedKey("study_last_day"));
       if (last && dayDiff(last, today) > 1) {
         streak = 0;
-        localStorage.setItem("study_streak", "0");
+        localStorage.setItem(scopedKey("study_streak"), "0");
       }
     }
 
     function bumpStreakForToday() {
       const today = getLocalDayStr();
-      const last = localStorage.getItem("study_last_day");
+      const last = localStorage.getItem(scopedKey("study_last_day"));
       if (last === today) return;
 
       if (last && dayDiff(last, today) === 1) {
@@ -2504,8 +3374,9 @@
       } else {
         streak = 1;
       }
-      localStorage.setItem("study_streak", String(streak));
-      localStorage.setItem("study_last_day", today);
+      localStorage.setItem(scopedKey("study_streak"), String(streak));
+      localStorage.setItem(scopedKey("study_last_day"), today);
+      scheduleWorkspaceSync();
     }
 
     /* ─────────────────────────────────────────────────────────────────
@@ -2542,9 +3413,13 @@
       try {
         const res = await fetch(`${API_BASE}/upload`, {
           method: "POST",
-          headers: { "X-Client-Id": getClientId() },
+          headers: {
+            "Authorization": `Bearer ${getAuthToken()}`,
+            "X-Client-Id": getClientId()
+          },
           body: formData
         });
+        if (res.status === 401) { handleUnauthorized(); return; }
         if (!res.ok) throw new Error("Upload failed");
         const data = await res.json();
 
@@ -2577,7 +3452,7 @@
        HISTORY
     ───────────────────────────────────────────────────────────────── */
     function saveToHistory(filename) {
-      let history = JSON.parse(localStorage.getItem("history")) || [];
+      let history = JSON.parse(localStorage.getItem(scopedKey("history"))) || [];
       history.unshift({
         filename,
         topics: topicsList,
@@ -2587,22 +3462,24 @@
         marksMap: { ...marksMap },
         savedAt: new Date().toLocaleString()
       });
-      localStorage.setItem("history", JSON.stringify(history.slice(0, 20)));
+      localStorage.setItem(scopedKey("history"), JSON.stringify(history.slice(0, 20)));
       activeHistoryIndex = 0;
       loadHistory();
+      scheduleWorkspaceSync();
     }
 
     function syncTimetableToHistory() {
-      let history = JSON.parse(localStorage.getItem("history")) || [];
+      let history = JSON.parse(localStorage.getItem(scopedKey("history"))) || [];
       if (activeHistoryIndex >= 0 && history[activeHistoryIndex]) {
         history[activeHistoryIndex].timetable = timetableData;
-        localStorage.setItem("history", JSON.stringify(history));
+        localStorage.setItem(scopedKey("history"), JSON.stringify(history));
         loadHistory();
+        scheduleWorkspaceSync();
       }
     }
 
     function loadHistory() {
-      let history = JSON.parse(localStorage.getItem("history")) || [];
+      let history = JSON.parse(localStorage.getItem(scopedKey("history"))) || [];
       const table = document.getElementById("historyTable");
       if (!table) return;
 
@@ -2646,7 +3523,7 @@
     }
 
     function loadHistoryItem(index) {
-      let history = JSON.parse(localStorage.getItem("history")) || [];
+      let history = JSON.parse(localStorage.getItem(scopedKey("history"))) || [];
       let item = history[index];
       if (!item) return;
       activeHistoryIndex = index;
@@ -2696,11 +3573,15 @@
       try {
         const res = await fetch(`${API_BASE}/history`, {
           method: "DELETE",
-          headers: { "X-Client-Id": getClientId() }
+          headers: {
+            "Authorization": `Bearer ${getAuthToken()}`,
+            "X-Client-Id": getClientId()
+          }
         });
+        if (res.status === 401) { handleUnauthorized(); return; }
         if (!res.ok) throw new Error(`Server error ${res.status}`);
         const data = await res.json();
-        localStorage.removeItem("history");
+        localStorage.removeItem(scopedKey("history"));
         activeHistoryIndex = -1;
         saveWorkspaceState();
         loadHistory();
@@ -3247,13 +4128,14 @@
 
     function saveCopilotSessions() {
       try {
-        localStorage.setItem("study_copilot_sessions", JSON.stringify({ sessions, activeSession }));
+        localStorage.setItem(scopedKey("study_copilot_sessions"), JSON.stringify({ sessions, activeSession }));
+        scheduleWorkspaceSync();
       } catch (_) { }
     }
 
     function loadCopilotSessions() {
       try {
-        const raw = localStorage.getItem("study_copilot_sessions");
+        const raw = localStorage.getItem(scopedKey("study_copilot_sessions"));
         if (!raw) return;
         const data = JSON.parse(raw);
         if (Array.isArray(data.sessions) && data.sessions.length > 0) {
@@ -3550,8 +4432,9 @@
         : "No syllabus has been uploaded yet.";
 
       const systemPrompt = `You are Google Gemini, a smart, concise study assistant embedded in an AI Study Planner.
-Help the student understand their syllabus, plan timetables, and study effectively.
+Help the student understand their syllabus, academic concepts, plan timetables, and study effectively.
 Be practical, encouraging, and keep answers under 200 words unless a detailed breakdown is needed.
+STRICT RULE: Only answer study, academic, syllabus, or learning-related questions. If the user asks about anything unrelated to studying (such as movies, Avengers, sports, entertainment, or non-academic trivia), reply with ONLY: "I am only here to answer study related questions."
 
 ${syllabusCtx}`;
 
@@ -3563,9 +4446,13 @@ ${syllabusCtx}`;
       try {
         const res = await fetch(`${API_BASE}/chat`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${getAuthToken()}`
+          },
           body: JSON.stringify({ system: systemPrompt, messages: apiMessages })
         });
+        if (res.status === 401) { handleUnauthorized(); return; }
 
         if (!res.ok) {
           const err = await res.json().catch(() => ({}));
@@ -3649,7 +4536,157 @@ ${syllabusCtx}`;
       renderMessages();
       if (localStorage.getItem("study_gemini_open") === "0") toggleCopilot(false);
       show(localStorage.getItem("study_active_tab") || "upload");
+
+      verifyAndHydrateAuth().then((ok) => {
+        if (ok) runOpeningAnimation();
+      });
     });
+
+    function runOpeningAnimation() {
+      const overlay = document.getElementById("lmsIntroOverlay");
+      const canvas = document.getElementById("lmsIntroCanvas");
+      const bar = document.getElementById("lmsIntroBar");
+      const pctEl = document.getElementById("lmsIntroPct");
+      const statusEl = document.getElementById("lmsIntroStatus");
+      const shock = document.getElementById("lmsIntroShockwave");
+      const skipBtn = document.getElementById("lmsIntroSkip");
+      const chip1 = document.getElementById("hudChip1");
+      const chip2 = document.getElementById("hudChip2");
+      const chip3 = document.getElementById("hudChip3");
+
+      let done = false;
+      let canvasRaf = null;
+
+      const finish = (immediate = false) => {
+        if (done) return;
+        done = true;
+        if (shock) shock.classList.add("is-fired");
+        if (overlay) {
+          overlay.classList.add("is-leaving");
+          overlay.classList.add("is-hidden");
+        }
+        setTimeout(() => {
+          overlay?.classList.add("is-parting");
+          document.body.classList.remove("intro-active");
+        }, immediate ? 20 : 220);
+        setTimeout(() => {
+          if (canvasRaf) cancelAnimationFrame(canvasRaf);
+          overlay?.remove();
+        }, immediate ? 750 : 1850);
+      };
+
+      if (!overlay) {
+        document.body.classList.remove("intro-active");
+        return;
+      }
+
+      skipBtn?.addEventListener("click", () => finish(true));
+
+      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // Neural particle web on canvas
+      if (canvas && !reduced) {
+        const ctx = canvas.getContext("2d");
+        let w = canvas.width = window.innerWidth;
+        let h = canvas.height = window.innerHeight;
+        const pointer = { x: w / 2, y: h / 2 };
+
+        const cs = getComputedStyle(document.documentElement);
+        const primary = cs.getPropertyValue("--primary").trim() || "#6366f1";
+        const accent = cs.getPropertyValue("--accent").trim() || "#10b981";
+
+        const nodes = Array.from({ length: 62 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 1.15,
+          vy: (Math.random() - 0.5) * 1.15,
+          r: Math.random() * 1.8 + 1,
+          color: i % 3 === 0 ? accent : primary
+        }));
+
+        overlay.addEventListener("pointermove", e => {
+          pointer.x = e.clientX;
+          pointer.y = e.clientY;
+        }, { passive: true });
+
+        function drawNet() {
+          if (done) return;
+          ctx.clearRect(0, 0, w, h);
+
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            n.x += n.vx;
+            n.y += n.vy;
+            if (n.x < 0 || n.x > w) n.vx *= -1;
+            if (n.y < 0 || n.y > h) n.vy *= -1;
+
+            const mdx = pointer.x - n.x;
+            const mdy = pointer.y - n.y;
+            const mDist = Math.hypot(mdx, mdy);
+            if (mDist < 170 && mDist > 1) {
+              n.x += mdx * 0.008;
+              n.y += mdy * 0.008;
+            }
+
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+            ctx.fillStyle = n.color;
+            ctx.fill();
+
+            for (let j = i + 1; j < nodes.length; j++) {
+              const m = nodes[j];
+              const dx = n.x - m.x;
+              const dy = n.y - m.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist < 135) {
+                ctx.beginPath();
+                ctx.moveTo(n.x, n.y);
+                ctx.lineTo(m.x, m.y);
+                ctx.strokeStyle = `rgba(148, 163, 184, ${(1 - dist / 135) * 0.28})`;
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+            }
+          }
+
+          canvasRaf = requestAnimationFrame(drawNet);
+        }
+
+        canvasRaf = requestAnimationFrame(drawNet);
+      }
+
+      const duration = reduced ? 240 : 2100;
+      const start = performance.now();
+
+      function tick(now) {
+        if (done) return;
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        const pct = Math.round(eased * 100);
+
+        if (bar) bar.style.width = `${pct}%`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+
+        if (pct >= 22) chip1?.classList.add("is-ready");
+        if (pct >= 52) chip2?.classList.add("is-ready");
+        if (pct >= 78) chip3?.classList.add("is-ready");
+
+        if (statusEl) {
+          if (pct >= 92) statusEl.textContent = "Launch Sequence Ready ✦";
+          else if (pct >= 60) statusEl.textContent = "Linking Gemini Study Copilot...";
+          else if (pct >= 30) statusEl.textContent = "Calibrating 36-Unit Chunker...";
+        }
+
+        if (t < 1) {
+          requestAnimationFrame(tick);
+        } else {
+          setTimeout(() => finish(false), reduced ? 40 : 420);
+        }
+      }
+
+      requestAnimationFrame(tick);
+      setTimeout(() => finish(false), duration + 1400);
+    }
   </script>
 
 </body>

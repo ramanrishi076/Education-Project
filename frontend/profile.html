@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Profile | AI Study Planner Pro+</title>
+  <script>
+    if (!localStorage.getItem("study_auth_token")) {
+      window.location.replace("auth.html?mode=login");
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+  <link rel="icon" type="image/png" href="favicon.png?v=2" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4338ca;
+      --primary-soft: rgba(99, 102, 241, 0.13);
+      --accent: #10b981;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --danger: #e74a3b;
+      --bg: #f4f5fb;
+      --card: #ffffff;
+      --card-alt: #f8f9ff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="ocean"] { --primary: #0ea5e9; --primary-dark: #0369a1; --primary-soft: rgba(14, 165, 233, 0.13); --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.14); --bg: #f0f7fb; --card-alt: #f5fbff; }
+    [data-theme="rose"] { --primary: #e11d48; --primary-dark: #9f1239; --primary-soft: rgba(225, 29, 72, 0.12); --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.15); --bg: #fdf4f6; --card-alt: #fff7f9; }
+    [data-theme="forest"] { --primary: #059669; --primary-dark: #065f46; --primary-soft: rgba(5, 150, 105, 0.13); --accent: #84cc16; --accent-soft: rgba(132, 204, 22, 0.15); --bg: #f2f8f5; --card-alt: #f6fcf9; }
+    [data-theme="amber"] { --primary: #d97706; --primary-dark: #92400e; --primary-soft: rgba(217, 119, 6, 0.13); --accent: #0d9488; --accent-soft: rgba(13, 148, 136, 0.14); --bg: #fbf8f3; --card-alt: #fffbf5; }
+
+    body.dark {
+      --bg: #0f1320;
+      --card: #181e30;
+      --card-alt: #1e263d;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #29324d;
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px clamp(18px, 4vw, 48px);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+    }
+
+    .back-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .back-btn:hover { border-color: var(--primary); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill-btn {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .pill-btn.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .profile-shell {
+      width: min(1040px, calc(100% - 32px));
+      margin: 28px auto 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    /* Hero Card */
+    .profile-hero {
+      border-radius: 18px;
+      padding: 28px 30px;
+      background:
+        radial-gradient(560px circle at 85% 15%, rgba(99, 102, 241, 0.25), transparent 60%),
+        radial-gradient(480px circle at 15% 85%, rgba(16, 185, 129, 0.18), transparent 60%),
+        linear-gradient(135deg, #070a12 0%, #0f172a 58%, #090d18 100%);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 20px 45px rgba(2, 6, 23, 0.22);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .hero-identity {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .hero-avatar {
+      width: 76px;
+      height: 76px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .hero-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-upload-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--card-alt);
+      border: 1px dashed var(--border);
+      margin-bottom: 16px;
+    }
+
+    .avatar-preview {
+      width: 60px;
+      height: 60px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .avatar-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .avatar-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .avatar-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .avatar-hint {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .hero-meta h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+    }
+
+    .hero-meta p {
+      margin-top: 3px;
+      font-size: 0.88rem;
+      color: rgba(226, 232, 240, 0.78);
+    }
+
+    .hero-badges {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+    }
+
+    .hero-badges span {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+    }
+
+    .hero-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(90px, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-box {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: center;
+    }
+
+    .kpi-box strong {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.3rem;
+    }
+
+    .kpi-box span {
+      font-size: 0.7rem;
+      color: #94a3b8;
+    }
+
+    /* Two-column Cards */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .card h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.18rem;
+      margin-bottom: 4px;
+    }
+
+    .card-sub {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field.full { grid-column: 1 / -1; }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font: inherit;
+      font-size: 0.88rem;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .field input[readonly] {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrap input { padding-right: 40px; }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.86rem;
+    }
+
+    .dob-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .dob-wrap input[type="text"] {
+      padding-right: 40px;
+    }
+
+    .dob-native-hidden {
+      position: absolute;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .dob-picker-btn {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 0.95rem;
+      padding: 4px;
+      color: var(--text-muted);
+    }
+
+    .dob-picker-btn:hover { color: var(--primary); }
+
+    .pw-rules {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pw-rule {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.62rem;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .pw-rule.is-met {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn-primary {
+      margin-top: 16px;
+      padding: 11px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #ffffff;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 8px 22px var(--primary-soft);
+    }
+
+    .btn-primary:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .status-msg {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      min-height: 18px;
+    }
+
+    .status-msg.ok { color: var(--accent); }
+    .status-msg.err { color: var(--danger); }
+
+    @media (max-width: 880px) {
+      .profile-grid, .form-grid { grid-template-columns: 1fr; }
+      .hero-kpis { width: 100%; grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand" href="index.html">
+        <span>STUDY AI</span>
+        <span class="brand-badge">PRO+</span>
+      </a>
+      <a class="back-btn" href="index.html">&larr; Back to Study Planner</a>
+    </div>
+    <div class="topbar-right">
+      <button id="darkBtn" class="pill-btn" type="button">🌙 Dark Mode</button>
+      <button id="signOutBtn" class="pill-btn danger" type="button">Sign Out</button>
+    </div>
+  </header>
+
+  <main class="profile-shell">
+    <!-- Hero Overview -->
+    <section class="profile-hero">
+      <div class="hero-identity">
+        <div class="hero-avatar" id="heroAvatar">U</div>
+        <div class="hero-meta">
+          <h1 id="heroName">Loading profile...</h1>
+          <p id="heroEmail"></p>
+          <div class="hero-badges">
+            <span id="heroJoined">Member since —</span>
+            <span id="heroClientId">Workspace ID —</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-kpis">
+        <div class="kpi-box"><strong id="kpiUnits">0</strong><span>Study Units</span></div>
+        <div class="kpi-box"><strong id="kpiDone">0%</strong><span>Completed</span></div>
+        <div class="kpi-box"><strong id="kpiStreak">0 🔥</strong><span>Day Streak</span></div>
+        <div class="kpi-box"><strong id="kpiPdfs">0</strong><span>Uploaded PDFs</span></div>
+      </div>
+    </section>
+
+    <div class="profile-grid">
+      <!-- Edit Profile -->
+      <section class="card">
+        <h2>Student Profile</h2>
+        <p class="card-sub">Update your personal and academic details synced to your LMS account.</p>
+
+        <form id="profileForm">
+          <div class="avatar-upload-row">
+            <div class="avatar-preview" id="avatarPreview">U</div>
+            <div class="avatar-actions">
+              <div class="avatar-btns">
+                <input id="avatarInput" type="file" accept="image/*" hidden />
+                <button type="button" id="uploadAvatarBtn" class="pill-btn">📷 Upload Photo</button>
+                <button type="button" id="removeAvatarBtn" class="pill-btn danger">Remove</button>
+              </div>
+              <span class="avatar-hint">PNG, JPG or WebP &mdash; automatically resized for fast sync.</span>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="profName">Full Name *</label>
+              <input id="profName" type="text" placeholder="John Doe" required />
+            </div>
+            <div class="field">
+              <label for="profEmail">Email Address *</label>
+              <input id="profEmail" type="email" placeholder="you@university.edu" required />
+            </div>
+            <div class="field">
+              <label for="profDobText">Date of Birth</label>
+              <div class="dob-wrap">
+                <input id="profDobText" type="text" inputmode="numeric" maxlength="10" placeholder="DD/MM/YYYY" />
+                <input id="profDobPicker" type="date" class="dob-native-hidden" tabindex="-1" aria-hidden="true" />
+                <button type="button" id="dobPickerBtn" class="dob-picker-btn" title="Choose from calendar" aria-label="Choose from calendar">📅</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="profPhone">Mobile Number</label>
+              <input id="profPhone" type="tel" placeholder="+1 555 019 2834" />
+            </div>
+            <div class="field">
+              <label for="profInstitution">Institution / University</label>
+              <input id="profInstitution" type="text" placeholder="e.g. State University" />
+            </div>
+            <div class="field">
+              <label for="profCourse">Course / Program</label>
+              <input id="profCourse" type="text" placeholder="e.g. B.Sc. Computer Science" />
+            </div>
+            <div class="field">
+              <label for="profGoal">Target Exam / Goal</label>
+              <input id="profGoal" type="text" placeholder="e.g. Final Semester Exams" />
+            </div>
+            <div class="field">
+              <label for="profHours">Daily Study Target (Hours)</label>
+              <input id="profHours" type="number" min="0.5" max="16" step="0.5" value="2" />
+            </div>
+            <div class="field full">
+              <label for="profBio">Bio / Study Focus</label>
+              <textarea id="profBio" rows="3" placeholder="Share your subjects, learning focus, or study goals..."></textarea>
+            </div>
+          </div>
+
+          <button id="saveProfileBtn" type="submit" class="btn-primary">Save Profile</button>
+          <div id="profileStatus" class="status-msg" role="status"></div>
+        </form>
+      </section>
+
+      <!-- Change Password -->
+      <section class="card">
+        <h2>Account Security</h2>
+        <p class="card-sub">Change your password while maintaining strong account security.</p>
+
+        <form id="passwordForm">
+          <div class="form-grid">
+            <div class="field full">
+              <label for="curPw">Current Password *</label>
+              <div class="input-wrap">
+                <input id="curPw" type="password" autocomplete="current-password" placeholder="Enter current password" required />
+                <button type="button" class="toggle-pw" data-target="curPw" aria-label="Show password">👁</button>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="newPw">New Password *</label>
+              <div class="input-wrap">
+                <input id="newPw" type="password" autocomplete="new-password" placeholder="Min 8 chars, upper, lower, number &amp; symbol" required />
+                <button type="button" class="toggle-pw" data-target="newPw" aria-label="Show password">👁</button>
+              </div>
+              <div class="pw-rules" id="pwRules">
+                <span class="pw-rule" data-rule="len">8+ chars</span>
+                <span class="pw-rule" data-rule="upper">Uppercase</span>
+                <span class="pw-rule" data-rule="lower">Lowercase</span>
+                <span class="pw-rule" data-rule="num">Number</span>
+                <span class="pw-rule" data-rule="special">Special char</span>
+              </div>
+            </div>
+            <div class="field full">
+              <label for="confirmPw">Confirm New Password *</label>
+              <div class="input-wrap">
+                <input id="confirmPw" type="password" autocomplete="new-password" placeholder="Re-enter new password" required />
+                <button type="button" class="toggle-pw" data-target="confirmPw" aria-label="Show password">👁</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="savePwBtn" type="submit" class="btn-primary">Update Password</button>
+          <div id="pwStatus" class="status-msg" role="status"></div>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const savedTheme = localStorage.getItem("study_theme") || "violet";
+      document.documentElement.setAttribute("data-theme", savedTheme);
+
+      const darkBtn = document.getElementById("darkBtn");
+      function applyDark(isDark) {
+        document.body.classList.toggle("dark", isDark);
+        localStorage.setItem("study_dark", isDark ? "1" : "0");
+        if (darkBtn) darkBtn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+      }
+      applyDark(localStorage.getItem("study_dark") === "1");
+      darkBtn?.addEventListener("click", () => applyDark(!document.body.classList.contains("dark")));
+
+      function resolveApiBase() {
+        const params = new URLSearchParams(window.location.search);
+        const paramApi = params.get("api");
+        if (paramApi && paramApi !== "reset") return paramApi.replace(/\/+$/, "");
+        const configured = localStorage.getItem("study_api_base");
+        if (configured) return configured.replace(/\/+$/, "");
+        const host = window.location.hostname;
+        if (!host || host === "127.0.0.1" || host === "localhost") {
+          return `http://${host || "127.0.0.1"}:8000`;
+        }
+        return window.location.origin;
+      }
+
+      const API_BASE = resolveApiBase();
+      const token = localStorage.getItem("study_auth_token") || "";
+      if (!token) {
+        window.location.replace("auth.html?mode=login");
+        return;
+      }
+
+      function logoutRedirect() {
+        localStorage.removeItem("study_auth_token");
+        localStorage.removeItem("study_user");
+        localStorage.removeItem("study_client_id");
+        window.location.replace("auth.html?mode=login");
+      }
+
+      document.getElementById("signOutBtn")?.addEventListener("click", async () => {
+        await fetch(`${API_BASE}/auth/logout`, {
+          method: "POST",
+          headers: { "Authorization": `Bearer ${token}` }
+        }).catch(() => {});
+        logoutRedirect();
+      });
+
+      let currentAvatarData = "";
+
+      function renderAvatarBox(el, name, avatarData) {
+        if (!el) return;
+        if (avatarData && avatarData.startsWith("data:image/")) {
+          el.innerHTML = `<img src="${avatarData}" alt="Profile picture" />`;
+        } else {
+          el.textContent = (name || "U").trim().charAt(0).toUpperCase();
+        }
+      }
+
+      function populateUser(user) {
+        localStorage.setItem("study_user", JSON.stringify(user));
+        localStorage.setItem("study_client_id", user.client_id);
+
+        currentAvatarData = user.avatar_data || "";
+        renderAvatarBox(document.getElementById("heroAvatar"), user.name, currentAvatarData);
+        renderAvatarBox(document.getElementById("avatarPreview"), user.name, currentAvatarData);
+        document.getElementById("heroName").textContent = user.name || "Student";
+        document.getElementById("heroEmail").textContent = user.email || "";
+        document.getElementById("heroJoined").textContent = user.created_at
+          ? `Joined ${new Date(user.created_at).toLocaleDateString()}`
+          : "Active Student";
+        document.getElementById("heroClientId").textContent = `ID: ${user.client_id}`;
+
+        document.getElementById("profName").value = user.name || "";
+        document.getElementById("profEmail").value = user.email || "";
+        const isoDob = user.dob || "";
+        document.getElementById("profDobPicker").value = isoDob;
+        document.getElementById("profDobText").value = formatIsoToDisplay(isoDob);
+        document.getElementById("profPhone").value = user.phone || "";
+        document.getElementById("profInstitution").value = user.institution || "";
+        document.getElementById("profCourse").value = user.course || "";
+        document.getElementById("profGoal").value = user.target_goal || "";
+        document.getElementById("profHours").value = user.daily_hours ?? 2;
+        document.getElementById("profBio").value = user.bio || "";
+      }
+
+      const dobText = document.getElementById("profDobText");
+      const dobPicker = document.getElementById("profDobPicker");
+      const dobPickerBtn = document.getElementById("dobPickerBtn");
+
+      function formatIsoToDisplay(iso) {
+        if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return "";
+        const [y, m, d] = iso.split("-");
+        return `${d}/${m}/${y}`;
+      }
+
+      function parseDobToIso(raw) {
+        const val = (raw || "").trim();
+        if (!val) return "";
+        let y, m, d;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(val)) {
+          [y, m, d] = val.split("-").map(Number);
+        } else if (/^\d{1,2}[\/-]\d{1,2}[\/-]\d{4}$/.test(val)) {
+          [d, m, y] = val.split(/[\/-]/).map(Number);
+        } else {
+          return null;
+        }
+        if (y < 1900 || y > new Date().getFullYear() || m < 1 || m > 12 || d < 1 || d > 31) return null;
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+        return `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      }
+
+      dobText?.addEventListener("input", () => {
+        const v = dobText.value;
+        // Auto-format when user types digits continuously without dashes
+        if (!v.includes("-") && /^\d{2,}$/.test(v.replace(/\//g, ""))) {
+          const digits = v.replace(/\D/g, "").slice(0, 8);
+          let formatted = digits;
+          if (digits.length > 4) formatted = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+          else if (digits.length > 2) formatted = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+          if (formatted !== v) dobText.value = formatted;
+        }
+        const iso = parseDobToIso(dobText.value);
+        if (iso && dobPicker) dobPicker.value = iso;
+      });
+
+      dobPickerBtn?.addEventListener("click", () => {
+        if (!dobPicker) return;
+        if (typeof dobPicker.showPicker === "function") dobPicker.showPicker();
+        else dobPicker.click();
+      });
+
+      dobPicker?.addEventListener("change", () => {
+        if (dobText && dobPicker.value) {
+          dobText.value = formatIsoToDisplay(dobPicker.value);
+        }
+      });
+
+      const avatarInput = document.getElementById("avatarInput");
+      document.getElementById("uploadAvatarBtn")?.addEventListener("click", () => avatarInput?.click());
+      document.getElementById("removeAvatarBtn")?.addEventListener("click", () => {
+        currentAvatarData = "";
+        if (avatarInput) avatarInput.value = "";
+        const nameVal = document.getElementById("profName").value;
+        renderAvatarBox(document.getElementById("avatarPreview"), nameVal, "");
+        renderAvatarBox(document.getElementById("heroAvatar"), nameVal, "");
+      });
+
+      avatarInput?.addEventListener("change", () => {
+        const file = avatarInput.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 280;
+            const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(img.width * scale));
+            canvas.height = Math.max(1, Math.round(img.height * scale));
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            currentAvatarData = canvas.toDataURL("image/jpeg", 0.86);
+            const nameVal = document.getElementById("profName").value;
+            renderAvatarBox(document.getElementById("avatarPreview"), nameVal, currentAvatarData);
+            renderAvatarBox(document.getElementById("heroAvatar"), nameVal, currentAvatarData);
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function populateKpis(user, wsState) {
+        const cid = user.client_id;
+        let st = wsState?.study_state;
+        if (!st) {
+          try { st = JSON.parse(localStorage.getItem(`study_state_${cid}`) || "null"); } catch (_) {}
+        }
+        let hist = wsState?.history;
+        if (!Array.isArray(hist)) {
+          try { hist = JSON.parse(localStorage.getItem(`history_${cid}`) || "[]"); } catch (_) { hist = []; }
+        }
+        const streak = typeof wsState?.streak === "number"
+          ? wsState.streak
+          : parseInt(localStorage.getItem(`study_streak_${cid}`) || "0", 10);
+
+        const units = Array.isArray(st?.topicsList) ? st.topicsList.length : 0;
+        const done = Array.isArray(st?.completed) ? st.completed.length : 0;
+        const pct = units > 0 ? Math.round((done / units) * 100) : 0;
+
+        document.getElementById("kpiUnits").textContent = String(units);
+        document.getElementById("kpiDone").textContent = `${pct}%`;
+        document.getElementById("kpiStreak").textContent = `${streak} 🔥`;
+        document.getElementById("kpiPdfs").textContent = String(hist.length);
+      }
+
+      async function loadProfile() {
+        try {
+          const meRes = await fetch(`${API_BASE}/auth/me`, {
+            headers: { "Authorization": `Bearer ${token}` }
+          });
+          if (meRes.status === 401) { logoutRedirect(); return; }
+          const meData = await meRes.json();
+          if (meData.user) {
+            populateUser(meData.user);
+            const wsRes = await fetch(`${API_BASE}/workspace`, {
+              headers: { "Authorization": `Bearer ${token}` }
+            });
+            const wsData = wsRes.ok ? await wsRes.json() : { state: null };
+            populateKpis(meData.user, wsData.state);
+          }
+        } catch (_) {
+          const cached = JSON.parse(localStorage.getItem("study_user") || "null");
+          if (cached) {
+            populateUser(cached);
+            populateKpis(cached, null);
+          }
+        }
+      }
+
+      // Show/hide password toggles
+      document.querySelectorAll(".toggle-pw").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const input = document.getElementById(btn.dataset.target);
+          if (!input) return;
+          const isPw = input.type === "password";
+          input.type = isPw ? "text" : "password";
+          btn.textContent = isPw ? "🙈" : "👁";
+        });
+      });
+
+      // Live password rule checklist
+      const newPw = document.getElementById("newPw");
+      const pwRuleEls = Array.from(document.querySelectorAll("#pwRules .pw-rule"));
+      function checkRules(val) {
+        return {
+          len: val.length >= 8,
+          upper: /[A-Z]/.test(val),
+          lower: /[a-z]/.test(val),
+          num: /[0-9]/.test(val),
+          special: /[^A-Za-z0-9]/.test(val)
+        };
+      }
+      newPw?.addEventListener("input", () => {
+        const rules = checkRules(newPw.value);
+        pwRuleEls.forEach(el => el.classList.toggle("is-met", Boolean(rules[el.dataset.rule])));
+      });
+
+      // Save profile
+      document.getElementById("profileForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const status = document.getElementById("profileStatus");
+        const btn = document.getElementById("saveProfileBtn");
+        status.textContent = "";
+        status.className = "status-msg";
+        btn.disabled = true;
+        btn.textContent = "Saving...";
+
+        try {
+          const parsedDob = parseDobToIso(document.getElementById("profDobText").value);
+          if (parsedDob === null) {
+            throw new Error("Please enter a valid Date of Birth (DD/MM/YYYY).");
+          }
+
+          const payload = {
+            name: document.getElementById("profName").value.trim(),
+            email: document.getElementById("profEmail").value.trim(),
+            dob: parsedDob,
+            phone: document.getElementById("profPhone").value.trim(),
+            avatar_data: currentAvatarData,
+            institution: document.getElementById("profInstitution").value.trim(),
+            course: document.getElementById("profCourse").value.trim(),
+            target_goal: document.getElementById("profGoal").value.trim(),
+            daily_hours: parseFloat(document.getElementById("profHours").value) || 2.0,
+            bio: document.getElementById("profBio").value.trim()
+          };
+          const res = await fetch(`${API_BASE}/auth/profile`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify(payload)
+          });
+          if (res.status === 401) { logoutRedirect(); return; }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Could not update profile.");
+          populateUser(data.user);
+          status.textContent = "Profile updated successfully.";
+          status.className = "status-msg ok";
+          alert("Profile updated successfully.");
+        } catch (err) {
+          status.textContent = err.message;
+          status.className = "status-msg err";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Save Profile";
+        }
+      });
+
+      // Change password
+      document.getElementById("passwordForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const status = document.getElementById("pwStatus");
+        const btn = document.getElementById("savePwBtn");
+        status.textContent = "";
+        status.className = "status-msg";
+
+        const current_password = document.getElementById("curPw").value;
+        const new_password = document.getElementById("newPw").value;
+        const confirm = document.getElementById("confirmPw").value;
+
+        const rules = checkRules(new_password);
+        const missing = [];
+        if (!rules.len) missing.push("at least 8 characters");
+        if (!rules.upper) missing.push("1 uppercase letter");
+        if (!rules.lower) missing.push("1 lowercase letter");
+        if (!rules.num) missing.push("1 number");
+        if (!rules.special) missing.push("1 special character");
+        if (missing.length) {
+          status.textContent = "Password must include " + missing.join(", ") + ".";
+          status.className = "status-msg err";
+          return;
+        }
+        if (new_password !== confirm) {
+          status.textContent = "New passwords do not match.";
+          status.className = "status-msg err";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Updating...";
+
+        try {
+          const res = await fetch(`${API_BASE}/auth/password`, {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+              "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({ current_password, new_password })
+          });
+          if (res.status === 401) { logoutRedirect(); return; }
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.detail || "Could not update password.");
+          document.getElementById("passwordForm").reset();
+          pwRuleEls.forEach(el => el.classList.remove("is-met"));
+          status.textContent = "Password updated successfully.";
+          status.className = "status-msg ok";
+        } catch (err) {
+          status.textContent = err.message;
+          status.className = "status-msg err";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Update Password";
+        }
+      });
+
+      loadProfile();
+    })();
+  </script>
+</body>
+
+</html>
