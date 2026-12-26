@@ -15,6 +15,7 @@ env/
 
 # Chroma / generated vector database
 chroma_db/
+*.db
 
 # Uploads
 uploads/
