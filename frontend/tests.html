@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Tests &amp; Practice | AI Study Planner Pro+</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script>
+    if (!localStorage.getItem("study_auth_token")) {
+      window.location.replace("auth.html?mode=login");
+    }
+  </script>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=2" />
+  <link rel="icon" type="image/png" href="favicon.png?v=2" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4338ca;
+      --primary-soft: rgba(99, 102, 241, 0.13);
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --accent-soft: rgba(16, 185, 129, 0.14);
+      --warning: #f59e0b;
+      --danger: #e74a3b;
+      --bg: #f4f5fb;
+      --card: #ffffff;
+      --card-alt: #f8f9ff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.08);
+      --radius: 14px;
+    }
+
+    [data-theme="ocean"] { --primary: #0ea5e9; --primary-dark: #0369a1; --primary-soft: rgba(14, 165, 233, 0.13); --accent: #14b8a6; --accent-soft: rgba(20, 184, 166, 0.14); --bg: #f0f7fb; --card-alt: #f5fbff; }
+    [data-theme="rose"] { --primary: #e11d48; --primary-dark: #9f1239; --primary-soft: rgba(225, 29, 72, 0.12); --accent: #f59e0b; --accent-soft: rgba(245, 158, 11, 0.15); --bg: #fdf4f6; --card-alt: #fff7f9; }
+    [data-theme="forest"] { --primary: #059669; --primary-dark: #065f46; --primary-soft: rgba(5, 150, 105, 0.13); --accent: #84cc16; --accent-soft: rgba(132, 204, 22, 0.15); --bg: #f2f8f5; --card-alt: #f6fcf9; }
+    [data-theme="amber"] { --primary: #d97706; --primary-dark: #92400e; --primary-soft: rgba(217, 119, 6, 0.13); --accent: #0d9488; --accent-soft: rgba(13, 148, 136, 0.14); --bg: #fbf8f3; --card-alt: #fffbf5; }
+
+    body.dark {
+      --bg: #0f1320;
+      --card: #181e30;
+      --card-alt: #1e263d;
+      --text: #e2e8f0;
+      --text-muted: #94a3b8;
+      --border: #29324d;
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* ── Sticky Top Glass Navbar (mirrors index.html) ───────────── */
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 12px clamp(16px, 3vw, 40px);
+      background: rgba(10, 13, 24, 0.88);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-left {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .brand-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+
+    .top-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .top-nav .nav-btn {
+      width: auto;
+      padding: 8px 14px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.68);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      position: relative;
+      white-space: nowrap;
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .top-nav .nav-btn::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      bottom: 2px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .top-nav .nav-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .top-nav .nav-btn:hover::after,
+    .top-nav .nav-btn.active::after {
+      transform: scaleX(1);
+    }
+
+    .top-nav .nav-btn.active {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .top-nav-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-swatch {
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .theme-swatch:hover { transform: scale(1.12); }
+    .theme-swatch.active { border-color: #fff; transform: scale(1.15); }
+
+    .top-nav-pill {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e2e8f0;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .top-nav-pill:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .auth-nav-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .user-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 10px 4px 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .user-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .user-menu {
+      position: absolute;
+      right: 0;
+      top: calc(100% + 8px);
+      width: 220px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: var(--shadow-md);
+      padding: 8px;
+      display: none;
+      z-index: 90;
+    }
+
+    .user-menu.open { display: block; }
+
+    .user-menu-head {
+      padding: 8px 10px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 6px;
+    }
+
+    .user-menu-head strong { display: block; font-size: 0.85rem; }
+    .user-menu-head span { font-size: 0.74rem; color: var(--text-muted); word-break: break-all; }
+
+    .user-menu a,
+    .user-menu button {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      display: block;
+      cursor: pointer;
+    }
+
+    .user-menu a:hover,
+    .user-menu button:hover { background: var(--primary-soft); color: var(--primary); }
+
+    /* ── Main Layout ────────────────────────────────────────────── */
+    .main {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+      padding: 24px clamp(16px, 3vw, 40px) 64px;
+    }
+
+    .hero-banner {
+      position: relative;
+      overflow: hidden;
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      color: #f8fafc;
+      background:
+        radial-gradient(620px circle at 10% 10%, rgba(99, 102, 241, 0.25), transparent 60%),
+        radial-gradient(520px circle at 92% 90%, rgba(16, 185, 129, 0.22), transparent 60%),
+        linear-gradient(135deg, #0b1020 0%, #121a30 60%, #0d1323 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+
+    .hero-eyebrow-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 12px #10b981;
+    }
+
+    .hero-banner h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      color: #cbd5e1;
+      font-size: 0.92rem;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .stat-value {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-sub {
+      font-size: 0.74rem;
+      color: #34d399;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .card-header h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.12rem;
+      font-weight: 700;
+    }
+
+    /* ── Builder Form ───────────────────────────────────────────── */
+    .source-tabs {
+      display: inline-flex;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 16px;
+    }
+
+    .source-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .source-tab.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .builder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .field input:focus,
+    .field select:focus { border-color: var(--primary); }
+
+    .upload-drop {
+      border: 2px dashed var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      text-align: center;
+      background: var(--card-alt);
+      cursor: pointer;
+      margin-bottom: 16px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .upload-drop:hover,
+    .upload-drop.drag-over {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .upload-drop input[type="file"] { display: none; }
+
+    .btn-primary {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    .btn-secondary {
+      padding: 9px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--card-alt);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-secondary:hover { border-color: var(--primary); }
+
+    .btn-success {
+      padding: 11px 22px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ── Active Quiz Arena ──────────────────────────────────────── */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .quiz-progress-wrap {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .quiz-progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .quiz-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      transition: width 0.25s ease;
+    }
+
+    .timer-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .timer-pill.warning {
+      background: rgba(231, 74, 59, 0.16);
+      color: var(--danger);
+    }
+
+    .q-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      background: var(--card-alt);
+      margin-bottom: 14px;
+      scroll-margin-top: 90px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .q-card.is-unanswered {
+      border-color: var(--warning);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.28);
+    }
+
+    .unanswered-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      color: #d97706;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    body.dark .unanswered-pill { color: #fbbf24; }
+
+    .incomplete-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.13);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      margin-bottom: 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .q-card.is-correct { border-color: #10b981; background: rgba(16, 185, 129, 0.06); }
+    .q-card.is-wrong { border-color: #e74a3b; background: rgba(231, 74, 59, 0.06); }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .q-badge {
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .q-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      line-height: 1.48;
+      margin-bottom: 12px;
+    }
+
+    .options-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .opt-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
+    .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+    .opt-btn.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.16); color: #065f46; font-weight: 600; }
+    .opt-btn.wrong { border-color: #e74a3b; background: rgba(231, 74, 59, 0.15); color: #991b1b; }
+    body.dark .opt-btn.correct { color: #6ee7b7; }
+    body.dark .opt-btn.wrong { color: #fca5a5; }
+
+    .opt-letter {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: var(--card-alt);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .q-explanation {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--card);
+      border-left: 3px solid var(--accent);
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--text-muted);
+    }
+
+    .result-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      padding: 18px 20px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--primary-soft), var(--accent-soft));
+      border: 1px solid var(--primary);
+      margin-bottom: 18px;
+    }
+
+    .result-score {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .history-table th,
+    .history-table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .history-table th {
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .toast-container {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 200;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .toast {
+      padding: 11px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      border-left: 4px solid var(--accent);
+    }
+
+    .toast.error { border-left-color: var(--danger); }
+
+    @media (max-width: 820px) {
+      .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-nav { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="top-nav">
+    <div class="brand">
+      <div class="brand-left">STUDY AI</div>
+      <span class="brand-badge">PRO+</span>
+    </div>
+
+    <nav class="top-nav-links">
+      <a class="nav-btn" href="index.html?tab=upload">Syllabus</a>
+      <a class="nav-btn" href="index.html?tab=timetable">Timetable</a>
+      <a class="nav-btn" href="index.html?tab=calendar">Calendar</a>
+      <a class="nav-btn" href="index.html?tab=progress">Progress</a>
+      <a class="nav-btn" href="index.html?tab=history">History</a>
+      <a class="nav-btn active" href="tests.html">Tests</a>
+    </nav>
+
+    <div class="top-nav-right">
+      <div class="theme-swatches">
+        <button class="theme-swatch" data-theme-opt="violet" style="background:linear-gradient(135deg,#6366f1,#10b981);" title="Violet & Emerald" onclick="setColorTheme('violet')"></button>
+        <button class="theme-swatch" data-theme-opt="ocean" style="background:linear-gradient(135deg,#0ea5e9,#14b8a6);" title="Oceanic Teal" onclick="setColorTheme('ocean')"></button>
+        <button class="theme-swatch" data-theme-opt="rose" style="background:linear-gradient(135deg,#e11d48,#f59e0b);" title="Rose & Sunset" onclick="setColorTheme('rose')"></button>
+        <button class="theme-swatch" data-theme-opt="forest" style="background:linear-gradient(135deg,#059669,#84cc16);" title="Forest Sage" onclick="setColorTheme('forest')"></button>
+        <button class="theme-swatch" data-theme-opt="amber" style="background:linear-gradient(135deg,#d97706,#0d9488);" title="Midnight Amber" onclick="setColorTheme('amber')"></button>
+      </div>
+      <button id="darkToggleBtn" class="top-nav-pill" onclick="toggleDark()">🌙 Dark Mode</button>
+      <div id="authNavSlot" class="auth-nav-wrap"></div>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero-banner">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-dot"></span>
+        AI TEST ENGINE • PRACTICE LAB
+      </div>
+      <h1>PDF Practice Test Generator</h1>
+      <p>Generate accurate practice tests directly from any uploaded PDF, take timed or untimed quizzes, and review instant explanations.</p>
+
+      <div class="stats-strip">
+        <div class="stat-card">
+          <span class="stat-label">Available PDFs</span>
+          <span class="stat-value" id="statPdfs">0</span>
+          <span class="stat-sub">Ready for tests</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Tests Taken</span>
+          <span class="stat-value" id="statTestsTaken">0</span>
+          <span class="stat-sub">Completed attempts</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Average Score</span>
+          <span class="stat-value" id="statAvgScore">0%</span>
+          <span class="stat-sub">Across saved tests</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-label">Best Score</span>
+          <span class="stat-value" id="statBestScore">0%</span>
+          <span class="stat-sub">Personal record</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Test Builder Card -->
+    <section class="card" id="builderCard">
+      <div class="card-header">
+        <h3>Create Test from PDF</h3>
+        <div class="source-tabs">
+          <button type="button" class="source-tab active" id="tabExistingPdf" onclick="setPdfSourceMode('existing')">Use Uploaded PDF</button>
+          <button type="button" class="source-tab" id="tabUploadPdf" onclick="setPdfSourceMode('upload')">Upload New PDF</button>
+        </div>
+      </div>
+
+      <div id="existingPdfWrap" class="field" style="margin-bottom:16px;">
+        <label for="pdfSelect">Select an uploaded PDF</label>
+        <select id="pdfSelect">
+          <option value="">Loading uploaded PDFs...</option>
+        </select>
+      </div>
+
+      <div id="uploadPdfWrap" style="display:none;">
+        <div class="upload-drop" id="testDropzone" onclick="document.getElementById('testPdfInput').click()">
+          <input type="file" id="testPdfInput" accept=".pdf" onchange="updateSelectedTestPdf()" />
+          <div style="font-size:1.4rem;margin-bottom:6px;">📄</div>
+          <div id="testFileLabel" style="font-weight:600;font-size:0.9rem;">Drag &amp; drop a PDF here or click to choose</div>
+          <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">Your PDF will also be saved to your study library</div>
+        </div>
+      </div>
+
+      <div class="builder-grid">
+        <div class="field">
+          <label for="topicFocusInput">Topic / Chapter Focus (optional)</label>
+          <input type="text" id="topicFocusInput" list="loadedTopicsList" placeholder="All topics (or type a chapter/topic)" />
+          <datalist id="loadedTopicsList"></datalist>
+        </div>
+
+        <div class="field">
+          <label for="numQuestionsSelect">Number of Questions</label>
+          <select id="numQuestionsSelect">
+            <option value="5">5 Questions</option>
+            <option value="10" selected>10 Questions</option>
+            <option value="15">15 Questions</option>
+            <option value="20">20 Questions</option>
+            <option value="25">25 Questions</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="difficultySelect">Difficulty</label>
+          <select id="difficultySelect">
+            <option value="Easy">Easy</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Hard">Hard</option>
+            <option value="Mixed">Mixed</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="questionTypeSelect">Question Format</label>
+          <select id="questionTypeSelect">
+            <option value="MCQ" selected>Multiple Choice (4 Options)</option>
+            <option value="Mixed">Mixed (MCQ + True/False)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="timerModeSelect">Timer Mode</label>
+          <select id="timerModeSelect">
+            <option value="0" selected>Untimed Practice</option>
+            <option value="60">Timed (1 min / question)</option>
+            <option value="90">Relaxed (1.5 min / question)</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+        <button type="button" class="btn-primary" id="generateTestBtn" onclick="generateTest()">⚡ Generate Test</button>
+        <span id="builderStatus" style="font-size:0.84rem;color:var(--text-muted);"></span>
+      </div>
+    </section>
+
+    <!-- Active Test / Review Card -->
+    <section class="card" id="quizCard" style="display:none;">
+      <div class="quiz-topbar">
+        <div>
+          <h3 id="quizTitle" style="font-family:'Space Grotesk',sans-serif;font-size:1.15rem;">Practice Test</h3>
+          <div id="quizSubtitle" style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="timerPill" class="timer-pill" style="display:none;">00:00</span>
+          <button type="button" class="btn-secondary" onclick="resetQuizView()">New Test</button>
+        </div>
+      </div>
+
+      <div class="quiz-progress-wrap" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--text-muted);">
+          <span id="answeredLabel">0 of 0 answered</span>
+          <span id="answeredPct">0%</span>
+        </div>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="quizProgressFill"></div>
+        </div>
+      </div>
+
+      <div id="resultBanner" class="result-banner" style="display:none;">
+        <div>
+          <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.08em;color:var(--text-muted);font-weight:700;">Test Results</div>
+          <div class="result-score" id="resultScoreText">0 / 0 (0%)</div>
+          <div id="resultSubText" style="font-size:0.84rem;color:var(--text-muted);margin-top:2px;"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" onclick="retakeCurrentTest()">🔁 Retake Test</button>
+          <button type="button" class="btn-primary" onclick="resetQuizView()">✨ Create Another</button>
+        </div>
+      </div>
+
+      <div id="incompleteBanner" class="incomplete-banner">
+        <span id="incompleteText">Some questions are unanswered.</span>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn-secondary" style="padding:6px 12px;font-size:0.8rem;" onclick="jumpToFirstUnanswered()">↑ Go to Unanswered</button>
+          <button type="button" class="btn-success" style="padding:6px 14px;font-size:0.8rem;" onclick="submitTest(true)">Submit Anyway</button>
+        </div>
+      </div>
+
+      <div id="questionsContainer"></div>
+
+      <div id="submitRow" style="display:flex;justify-content:flex-end;gap:12px;margin-top:16px;">
+        <button type="button" class="btn-success" id="submitTestBtn" onclick="submitTest()">✅ Submit Test</button>
+      </div>
+    </section>
+
+    <!-- Test History Card -->
+    <section class="card">
+      <div class="card-header">
+        <h3>Saved Test History</h3>
+        <button type="button" class="btn-secondary" onclick="clearTestHistory()">🗑️ Clear Test History</button>
+      </div>
+      <div style="overflow-x:auto;">
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>PDF Source</th>
+              <th>Focus</th>
+              <th>Difficulty</th>
+              <th>Questions</th>
+              <th>Last Score</th>
+              <th>Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="testHistoryBody">
+            <tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:18px;">No tests generated yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script>
+    const IS_LOCAL = ["127.0.0.1", "localhost"].includes(window.location.hostname);
+    const API_BASE = IS_LOCAL ? "http://127.0.0.1:8000" : window.location.origin;
+
+    function getAuthToken() {
+      return localStorage.getItem("study_auth_token") || "";
+    }
+
+    function getStoredUser() {
+      try { return JSON.parse(localStorage.getItem("study_user") || "null"); }
+      catch (_) { return null; }
+    }
+
+    function getClientId() {
+      const u = getStoredUser();
+      if (u && u.client_id) return u.client_id;
+      let cid = localStorage.getItem("study_client_id");
+      if (!cid) {
+        cid = "cli_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem("study_client_id", cid);
+      }
+      return cid;
+    }
+
+    function scopedKey(base) {
+      const u = getStoredUser();
+      return (u && u.id) ? `${base}_u_${u.id}` : base;
+    }
+
+    function handleUnauthorized() {
+      localStorage.removeItem("study_auth_token");
+      localStorage.removeItem("study_user");
+      window.location.replace("auth.html?mode=login");
+    }
+
+    function showToast(msg, isError = false) {
+      const c = document.getElementById("toastContainer");
+      if (!c) return;
+      const el = document.createElement("div");
+      el.className = "toast" + (isError ? " error" : "");
+      el.textContent = msg;
+      c.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        el.style.transition = "opacity 0.25s ease";
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    /* ── Theme & User Menu ──────────────────────────────────────── */
+    function toggleDark() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem("study_dark", isDark ? "1" : "0");
+      const btn = document.getElementById("darkToggleBtn");
+      if (btn) btn.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+    }
+
+    function setColorTheme(theme) {
+      if (theme === "violet") document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("study_color_theme", theme);
+      document.querySelectorAll(".theme-swatch").forEach(s => {
+        s.classList.toggle("active", s.dataset.themeOpt === theme);
+      });
+    }
+
+    function renderAuthNav(user) {
+      const slot = document.getElementById("authNavSlot");
+      if (!slot || !user) return;
+      const initials = (user.name || "S").trim().split(/\s+/).map(p => p[0]).slice(0, 2).join("").toUpperCase();
+      const avatarInner = user.avatar_data
+        ? `<img src="${user.avatar_data}" alt="Avatar">`
+        : escapeHtml(initials);
+
+      slot.innerHTML = `
+        <button type="button" class="user-chip" id="userChipBtn">
+          <span class="user-avatar">${avatarInner}</span>
+          <span>${escapeHtml((user.name || "Student").split(" ")[0])} ▾</span>
+        </button>
+        <div class="user-menu" id="userMenuDropdown">
+          <div class="user-menu-head">
+            <strong>${escapeHtml(user.name || "Student")}</strong>
+            <span>${escapeHtml(user.email || "")}</span>
+          </div>
+          <a href="profile.html">👤 My Profile</a>
+          <a href="index.html">📚 Study Planner</a>
+          <button type="button" id="logoutBtn" style="color:#e74a3b;">🚪 Sign Out</button>
+        </div>
+      `;
+
+      const chip = document.getElementById("userChipBtn");
+      const menu = document.getElementById("userMenuDropdown");
+      chip.addEventListener("click", (e) => {
+        e.stopPropagation();
+        menu.classList.toggle("open");
+      });
+      document.addEventListener("click", () => menu.classList.remove("open"));
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        try {
+          await fetch(`${API_BASE}/auth/logout`, {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${getAuthToken()}` }
+          });
+        } catch (_) {}
+        handleUnauthorized();
+      });
+    }
+
+    /* ── State ──────────────────────────────────────────────────── */
+    let pdfSourceMode = "existing";
+    let currentTest = null;
+    let userAnswers = {};
+    let isSubmitted = false;
+    let showUnansweredHighlights = false;
+    let timerInterval = null;
+    let secondsRemaining = 0;
+    let testStartMs = 0;
+    let builderSnapshot = null;
+    let settingsChangeWarned = false;
+
+    function captureBuilderSettings() {
+      return {
+        pdfSourceMode,
+        pdfSelect: document.getElementById("pdfSelect")?.value || "",
+        topicFocus: document.getElementById("topicFocusInput")?.value || "",
+        numQuestions: document.getElementById("numQuestionsSelect")?.value || "10",
+        difficulty: document.getElementById("difficultySelect")?.value || "Medium",
+        questionType: document.getElementById("questionTypeSelect")?.value || "MCQ",
+        timerMode: document.getElementById("timerModeSelect")?.value || "0",
+      };
+    }
+
+    function restoreBuilderControl(id, value) {
+      const el = document.getElementById(id);
+      if (el && value !== undefined) el.value = value;
+    }
+
+    function confirmDiscardActiveTest(actionText) {
+      if (!currentTest || isSubmitted) return true;
+      const answered = Object.keys(userAnswers).length;
+      const total = currentTest.questions.length;
+      return confirm(
+        `You already have an active test (${answered} of ${total} answered). Are you sure you want to ${actionText}?`
+      );
+    }
+
+    function setPdfSourceMode(mode, skipConfirm = false) {
+      const nextMode = mode === "upload" ? "upload" : "existing";
+      if (!skipConfirm && nextMode !== pdfSourceMode && currentTest && !isSubmitted && !settingsChangeWarned) {
+        const answered = Object.keys(userAnswers).length;
+        const total = currentTest.questions.length;
+        if (!confirm(`You currently have an active test (${answered} of ${total} answered). Are you sure you want to change the PDF source?`)) {
+          return;
+        }
+        settingsChangeWarned = true;
+        showToast("Settings unlocked — click ⚡ Generate Test when ready to start a new test.");
+      }
+      pdfSourceMode = nextMode;
+      document.getElementById("tabExistingPdf").classList.toggle("active", pdfSourceMode === "existing");
+      document.getElementById("tabUploadPdf").classList.toggle("active", pdfSourceMode === "upload");
+      document.getElementById("existingPdfWrap").style.display = pdfSourceMode === "existing" ? "flex" : "none";
+      document.getElementById("uploadPdfWrap").style.display = pdfSourceMode === "upload" ? "block" : "none";
+      if (builderSnapshot) builderSnapshot.pdfSourceMode = pdfSourceMode;
+    }
+
+    function updateSelectedTestPdf() {
+      const fi = document.getElementById("testPdfInput");
+      const lbl = document.getElementById("testFileLabel");
+      if (fi && lbl) {
+        lbl.textContent = fi.files.length ? `Selected: ${fi.files[0].name}` : "Drag & drop a PDF here or click to choose";
+      }
+    }
+
+    function populateTopicSuggestions() {
+      const dl = document.getElementById("loadedTopicsList");
+      if (!dl) return;
+      dl.innerHTML = "";
+      try {
+        const raw = localStorage.getItem(scopedKey("study_state"));
+        const s = raw ? JSON.parse(raw) : null;
+        const units = (s && Array.isArray(s.topicsList)) ? s.topicsList : [];
+        units.forEach(u => {
+          const clean = u.replace(/\s*\(\+\d+\s+more\s+subtopics?\)\s*$/i, "").trim();
+          const opt = document.createElement("option");
+          opt.value = clean;
+          dl.appendChild(opt);
+        });
+      } catch (_) {}
+    }
+
+    async function loadAvailablePdfs() {
+      const sel = document.getElementById("pdfSelect");
+      if (!sel) return;
+      try {
+        const res = await fetch(`${API_BASE}/pdfs`, {
+          headers: {
+            "Authorization": `Bearer ${getAuthToken()}`,
+            "X-Client-Id": getClientId()
+          }
+        });
+        if (res.status === 401) { handleUnauthorized(); return; }
+        const data = await res.json();
+        const pdfs = data.pdfs || [];
+        document.getElementById("statPdfs").textContent = String(pdfs.length);
+
+        if (pdfs.length === 0) {
+          sel.innerHTML = `<option value="">No uploaded PDFs found — switch to "Upload New PDF"</option>`;
+          setPdfSourceMode("upload", true);
+          return;
+        }
+        sel.innerHTML = "";
+        pdfs.forEach(p => {
+          const opt = document.createElement("option");
+          opt.value = p.filename;
+          opt.textContent = p.filename;
+          sel.appendChild(opt);
+        });
+      } catch (_) {
+        sel.innerHTML = `<option value="">Could not connect to backend</option>`;
+      }
+    }
+
+    async function generateTest() {
+      if (!confirmDiscardActiveTest("replace the current test and generate a new one")) {
+        return;
+      }
+
+      const btn = document.getElementById("generateTestBtn");
+      const status = document.getElementById("builderStatus");
+
+      const formData = new FormData();
+      if (pdfSourceMode === "upload") {
+        const fi = document.getElementById("testPdfInput");
+        if (!fi || !fi.files.length) {
+          return showToast("Please choose a PDF file first.", true);
+        }
+        formData.append("file", fi.files[0]);
+      } else {
+        const sel = document.getElementById("pdfSelect");
+        if (!sel || !sel.value) {
+          return showToast("Please select or upload a PDF first.", true);
+        }
+        formData.append("source_filename", sel.value);
+      }
+
+      const nQ = parseInt(document.getElementById("numQuestionsSelect").value, 10) || 10;
+      const diff = document.getElementById("difficultySelect").value;
+      const qType = document.getElementById("questionTypeSelect").value;
+      const focus = document.getElementById("topicFocusInput").value.trim();
+
+      formData.append("num_questions", nQ);
+      formData.append("difficulty", diff);
+      formData.append("question_type", qType);
+      formData.append("topic_focus", focus);
+      formData.append("use_ai", "true");
+
+      btn.disabled = true;
+      btn.innerHTML = "⏳ Generating Test...";
+      status.textContent = "Analyzing PDF passages and crafting accurate questions...";
+
+      try {
+        const res = await fetch(`${API_BASE}/generate-test`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${getAuthToken()}`,
+            "X-Client-Id": getClientId()
+          },
+          body: formData
+        });
+        if (res.status === 401) { handleUnauthorized(); return; }
+        if (!res.ok) {
+          const err = await res.json().catch(() => ({}));
+          throw new Error(err.detail || "Failed to generate test.");
+        }
+
+        const data = await res.json();
+        const savedTest = {
+          id: Date.now(),
+          source_filename: data.source_filename,
+          topic_focus: data.topic_focus,
+          difficulty: data.difficulty,
+          question_type: data.question_type,
+          method: data.method,
+          questions: data.questions,
+          lastScore: null,
+          createdAt: new Date().toLocaleString()
+        };
+
+        saveTestToHistory(savedTest);
+        loadAvailablePdfs();
+        startTestSession(savedTest);
+        showToast(`Generated ${savedTest.questions.length} questions!`);
+      } catch (e) {
+        showToast(e.message || "Could not generate test.", true);
+        status.textContent = e.message || "Generation failed.";
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = "⚡ Generate Test";
+      }
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function startTestSession(testObj) {
+      stopTimer();
+      currentTest = testObj;
+      userAnswers = {};
+      isSubmitted = false;
+      showUnansweredHighlights = false;
+      settingsChangeWarned = false;
+      builderSnapshot = captureBuilderSettings();
+      testStartMs = Date.now();
+
+      document.getElementById("quizCard").style.display = "block";
+      document.getElementById("resultBanner").style.display = "none";
+      document.getElementById("incompleteBanner").style.display = "none";
+      document.getElementById("submitRow").style.display = "flex";
+      document.getElementById("builderStatus").textContent = "";
+
+      const modeTag = testObj.method === "ai" ? "AI Grounded" : "Local PDF";
+      document.getElementById("quizTitle").textContent = testObj.source_filename;
+      document.getElementById("quizSubtitle").textContent =
+        `${testObj.questions.length} Questions • ${testObj.difficulty} • Focus: ${testObj.topic_focus} • ${modeTag}`;
+
+      const perQ = parseInt(document.getElementById("timerModeSelect").value, 10) || 0;
+      const timerPill = document.getElementById("timerPill");
+      if (perQ > 0) {
+        secondsRemaining = perQ * testObj.questions.length;
+        timerPill.style.display = "inline-block";
+        timerPill.classList.remove("warning");
+        renderTimer();
+        timerInterval = setInterval(() => {
+          secondsRemaining--;
+          renderTimer();
+          if (secondsRemaining <= 0) {
+            stopTimer();
+            showToast("Time's up! Auto-submitting your test.");
+            submitTest(true);
+          }
+        }, 1000);
+      } else {
+        timerPill.style.display = "none";
+      }
+
+      renderQuestions();
+      document.getElementById("quizCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function renderTimer() {
+      const pill = document.getElementById("timerPill");
+      if (!pill) return;
+      const m = Math.floor(Math.max(0, secondsRemaining) / 60);
+      const s = Math.max(0, secondsRemaining) % 60;
+      pill.textContent = `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+      pill.classList.toggle("warning", secondsRemaining <= 30);
+    }
+
+    function renderQuestions() {
+      const container = document.getElementById("questionsContainer");
+      if (!container || !currentTest) return;
+      container.innerHTML = "";
+      const letters = ["A", "B", "C", "D", "E"];
+
+      currentTest.questions.forEach((q, qIdx) => {
+        const card = document.createElement("div");
+        card.className = "q-card";
+        card.id = `qCard_${qIdx}`;
+        const chosen = userAnswers[qIdx];
+
+        if (isSubmitted) {
+          card.classList.add(chosen === q.correct_index ? "is-correct" : "is-wrong");
+        } else if (showUnansweredHighlights && chosen === undefined) {
+          card.classList.add("is-unanswered");
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        const unansTag = (!isSubmitted && showUnansweredHighlights && chosen === undefined)
+          ? `<span class="unanswered-pill">⚠ Unanswered</span>`
+          : "";
+        meta.innerHTML = `<span>Question ${qIdx + 1} of ${currentTest.questions.length} ${unansTag}</span><span class="q-badge">${escapeHtml(q.topic || "Material")} • ${escapeHtml(q.difficulty || "")}</span>`;
+        card.appendChild(meta);
+
+        const title = document.createElement("div");
+        title.className = "q-title";
+        title.textContent = q.question;
+        card.appendChild(title);
+
+        const optsWrap = document.createElement("div");
+        optsWrap.className = "options-list";
+
+        q.options.forEach((optText, oIdx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "opt-btn";
+          btn.disabled = isSubmitted;
+
+          if (!isSubmitted && chosen === oIdx) btn.classList.add("selected");
+          if (isSubmitted) {
+            if (oIdx === q.correct_index) btn.classList.add("correct");
+            else if (chosen === oIdx) btn.classList.add("wrong");
+          }
+
+          btn.innerHTML = `<span class="opt-letter">${letters[oIdx] || oIdx + 1}</span><span>${escapeHtml(optText)}</span>`;
+          btn.onclick = () => {
+            if (isSubmitted) return;
+            userAnswers[qIdx] = oIdx;
+            renderQuestions();
+          };
+          optsWrap.appendChild(btn);
+        });
+        card.appendChild(optsWrap);
+
+        if (isSubmitted && q.explanation) {
+          const exp = document.createElement("div");
+          exp.className = "q-explanation";
+          const prefix = chosen === q.correct_index ? "✅ Correct — " : "❌ Explanation — ";
+          exp.textContent = prefix + q.explanation;
+          card.appendChild(exp);
+        }
+
+        container.appendChild(card);
+      });
+
+      const answeredCount = Object.keys(userAnswers).length;
+      const total = currentTest.questions.length;
+      const pct = total ? Math.round((answeredCount / total) * 100) : 0;
+      document.getElementById("answeredLabel").textContent = `${answeredCount} of ${total} answered`;
+      document.getElementById("answeredPct").textContent = `${pct}%`;
+      document.getElementById("quizProgressFill").style.width = `${pct}%`;
+
+      if (showUnansweredHighlights) {
+        const missing = getUnansweredIndices();
+        const banner = document.getElementById("incompleteBanner");
+        const textEl = document.getElementById("incompleteText");
+        if (missing.length === 0) {
+          showUnansweredHighlights = false;
+          if (banner) banner.style.display = "none";
+        } else if (textEl) {
+          const previewList = missing.slice(0, 5).map(i => `Q${i + 1}`).join(", ") + (missing.length > 5 ? ", ..." : "");
+          textEl.textContent = `You answered ${answeredCount} of ${total} questions. Unanswered: ${previewList}.`;
+        }
+      }
+    }
+
+    function getUnansweredIndices() {
+      if (!currentTest) return [];
+      const missing = [];
+      for (let i = 0; i < currentTest.questions.length; i++) {
+        if (userAnswers[i] === undefined) missing.push(i);
+      }
+      return missing;
+    }
+
+    function jumpToFirstUnanswered() {
+      const missing = getUnansweredIndices();
+      if (!missing.length) return;
+      const targetEl = document.getElementById(`qCard_${missing[0]}`);
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    function submitTest(forced = false) {
+      if (!currentTest || isSubmitted) return;
+      const total = currentTest.questions.length;
+      const missing = getUnansweredIndices();
+      const answered = total - missing.length;
+
+      if (!forced && missing.length > 0) {
+        showUnansweredHighlights = true;
+        renderQuestions();
+
+        const firstNum = missing[0] + 1;
+        const previewList = missing.slice(0, 5).map(i => `Q${i + 1}`).join(", ") + (missing.length > 5 ? ", ..." : "");
+        const banner = document.getElementById("incompleteBanner");
+        const textEl = document.getElementById("incompleteText");
+        if (textEl) {
+          textEl.textContent = `You answered ${answered} of ${total} questions. Unanswered: ${previewList}.`;
+        }
+        if (banner) banner.style.display = "flex";
+
+        jumpToFirstUnanswered();
+        showToast(`Question ${firstNum} is unanswered — scrolled to it.`, true);
+        return;
+      }
+
+      showUnansweredHighlights = false;
+      const banner = document.getElementById("incompleteBanner");
+      if (banner) banner.style.display = "none";
+
+      stopTimer();
+      isSubmitted = true;
+
+      let correct = 0;
+      currentTest.questions.forEach((q, idx) => {
+        if (userAnswers[idx] === q.correct_index) correct++;
+      });
+
+      const pct = total ? Math.round((correct / total) * 100) : 0;
+      const elapsedSec = Math.max(1, Math.round((Date.now() - testStartMs) / 1000));
+      const mins = Math.floor(elapsedSec / 60);
+      const secs = elapsedSec % 60;
+
+      document.getElementById("resultScoreText").textContent = `${correct} / ${total} (${pct}%)`;
+      document.getElementById("resultSubText").textContent =
+        `Completed in ${mins}m ${secs}s • ${pct >= 80 ? "Excellent mastery!" : pct >= 50 ? "Good progress — review missed explanations below." : "Review the explanations below and retake!"}`;
+      document.getElementById("resultBanner").style.display = "flex";
+      document.getElementById("submitRow").style.display = "none";
+
+      updateTestScoreInHistory(currentTest.id, pct);
+      renderQuestions();
+      document.getElementById("resultBanner").scrollIntoView({ behavior: "smooth", block: "nearest" });
+      showToast(`Scored ${correct}/${total} (${pct}%)`);
+    }
+
+    function retakeCurrentTest() {
+      if (!currentTest) return;
+      startTestSession(currentTest);
+    }
+
+    function resetQuizView() {
+      if (!confirmDiscardActiveTest("close the current test and start a new one")) {
+        return;
+      }
+      stopTimer();
+      currentTest = null;
+      userAnswers = {};
+      isSubmitted = false;
+      showUnansweredHighlights = false;
+      settingsChangeWarned = false;
+      document.getElementById("quizCard").style.display = "none";
+      document.getElementById("builderCard").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    /* ── Test History Persistence ───────────────────────────────── */
+    function getTestHistory() {
+      try { return JSON.parse(localStorage.getItem(scopedKey("study_tests")) || "[]"); }
+      catch (_) { return []; }
+    }
+
+    function saveTestToHistory(testObj) {
+      const list = getTestHistory();
+      list.unshift(testObj);
+      try {
+        localStorage.setItem(scopedKey("study_tests"), JSON.stringify(list.slice(0, 25)));
+      } catch (_) {
+        try { localStorage.setItem(scopedKey("study_tests"), JSON.stringify(list.slice(0, 8))); } catch (__) {}
+      }
+      renderTestHistory();
+    }
+
+    function updateTestScoreInHistory(testId, pct) {
+      const list = getTestHistory();
+      const target = list.find(t => t.id === testId);
+      if (target) {
+        target.lastScore = pct;
+        try { localStorage.setItem(scopedKey("study_tests"), JSON.stringify(list)); } catch (_) {}
+        renderTestHistory();
+      }
+    }
+
+    function loadSavedTest(index) {
+      if (!confirmDiscardActiveTest("switch to a different saved test")) {
+        return;
+      }
+      const list = getTestHistory();
+      if (list[index]) startTestSession(list[index]);
+    }
+
+    function clearTestHistory() {
+      if (!confirm("Clear your saved test history?")) return;
+      localStorage.removeItem(scopedKey("study_tests"));
+      renderTestHistory();
+      showToast("Test history cleared.");
+    }
+
+    function renderTestHistory() {
+      const list = getTestHistory();
+      const tbody = document.getElementById("testHistoryBody");
+
+      const scored = list.filter(t => typeof t.lastScore === "number");
+      document.getElementById("statTestsTaken").textContent = String(scored.length);
+      const avg = scored.length ? Math.round(scored.reduce((s, t) => s + t.lastScore, 0) / scored.length) : 0;
+      const best = scored.length ? Math.max(...scored.map(t => t.lastScore)) : 0;
+      document.getElementById("statAvgScore").textContent = `${avg}%`;
+      document.getElementById("statBestScore").textContent = `${best}%`;
+
+      if (!tbody) return;
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:18px;">No tests generated yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = "";
+      list.forEach((t, idx) => {
+        const tr = document.createElement("tr");
+        const scoreStr = typeof t.lastScore === "number" ? `${t.lastScore}%` : "Not submitted";
+        tr.innerHTML = `
+          <td><strong>${escapeHtml(t.source_filename || "PDF")}</strong></td>
+          <td>${escapeHtml(t.topic_focus || "All Topics")}</td>
+          <td>${escapeHtml(t.difficulty || "Medium")}</td>
+          <td>${(t.questions || []).length}</td>
+          <td><strong>${scoreStr}</strong></td>
+          <td style="color:var(--text-muted);">${escapeHtml(t.createdAt || "")}</td>
+          <td><button type="button" class="btn-secondary" style="padding:5px 11px;font-size:0.78rem;" onclick="loadSavedTest(${idx})">▶ Take</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    /* ── Init ───────────────────────────────────────────────────── */
+    window.addEventListener("DOMContentLoaded", async () => {
+      const savedTheme = localStorage.getItem("study_color_theme") || "violet";
+      setColorTheme(savedTheme);
+      if (localStorage.getItem("study_dark") === "1") {
+        document.body.classList.add("dark");
+        const btn = document.getElementById("darkToggleBtn");
+        if (btn) btn.textContent = "☀️ Light Mode";
+      }
+
+      const dz = document.getElementById("testDropzone");
+      const fi = document.getElementById("testPdfInput");
+      if (dz && fi) {
+        ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("drag-over"); }));
+        ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("drag-over"); }));
+        dz.addEventListener("drop", e => {
+          if (e.dataTransfer.files.length) {
+            fi.files = e.dataTransfer.files;
+            updateSelectedTestPdf();
+          }
+        });
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/auth/me`, {
+          headers: { "Authorization": `Bearer ${getAuthToken()}` }
+        });
+        if (res.status === 401) { handleUnauthorized(); return; }
+        const data = await res.json();
+        if (data && data.user) {
+          localStorage.setItem("study_user", JSON.stringify(data.user));
+          localStorage.setItem("study_client_id", data.user.client_id);
+          renderAuthNav(data.user);
+        }
+      } catch (_) {
+        const cached = getStoredUser();
+        if (cached) renderAuthNav(cached);
+      }
+
+      populateTopicSuggestions();
+      renderTestHistory();
+      loadAvailablePdfs();
+
+      // Warn before modifying test builder settings while an active test is unsubmitted
+      const watchedControls = [
+        ["pdfSelect", "pdfSelect"],
+        ["topicFocusInput", "topicFocus"],
+        ["numQuestionsSelect", "numQuestions"],
+        ["difficultySelect", "difficulty"],
+        ["questionTypeSelect", "questionType"],
+        ["timerModeSelect", "timerMode"],
+      ];
+      watchedControls.forEach(([elId, snapKey]) => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        el.addEventListener("change", () => {
+          if (!currentTest || isSubmitted) return;
+          if (!settingsChangeWarned) {
+            const answered = Object.keys(userAnswers).length;
+            const total = currentTest.questions.length;
+            const ok = confirm(
+              `You currently have an active test (${answered} of ${total} answered). Changing test settings won't update this test until you generate a new one. Are you sure you want to change this setting?`
+            );
+            if (!ok) {
+              if (builderSnapshot) restoreBuilderControl(elId, builderSnapshot[snapKey]);
+              return;
+            }
+            settingsChangeWarned = true;
+            showToast("Settings updated — click ⚡ Generate Test when ready to start a new test.");
+          }
+          if (builderSnapshot) builderSnapshot[snapKey] = el.value;
+        });
+      });
+
+      const testPdfInput = document.getElementById("testPdfInput");
+      if (testPdfInput) {
+        testPdfInput.addEventListener("change", () => {
+          if (!currentTest || isSubmitted || !testPdfInput.files.length) return;
+          if (!settingsChangeWarned) {
+            const answered = Object.keys(userAnswers).length;
+            const total = currentTest.questions.length;
+            if (!confirm(`You currently have an active test (${answered} of ${total} answered). Are you sure you want to select a different PDF?`)) {
+              testPdfInput.value = "";
+              updateSelectedTestPdf();
+              return;
+            }
+            settingsChangeWarned = true;
+            showToast("PDF changed — click ⚡ Generate Test when ready to start a new test.");
+          }
+        });
+      }
+    });
+  </script>
+</body>
+
+</html>

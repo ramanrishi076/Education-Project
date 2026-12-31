@@ -1780,6 +1780,9 @@
       font-weight: 600;
       letter-spacing: 0.1em;
       text-transform: uppercase;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
       position: relative;
       transform: none;
       white-space: nowrap;
@@ -2686,6 +2689,7 @@
         <button id="btn-calendar" class="nav-btn" onclick="show('calendar')">Calendar</button>
         <button id="btn-progress" class="nav-btn" onclick="show('progress')">Progress</button>
         <button id="btn-history" class="nav-btn" onclick="show('history')">History</button>
+        <a id="btn-tests" class="nav-btn" href="tests.html">Tests</a>
       </nav>
 
       <div class="top-nav-right">
@@ -2789,6 +2793,7 @@
             <option value="pending">Pending</option>
             <option value="done">Completed</option>
           </select>
+          <button type="button" id="autoPrioritizeBtn" class="btn-primary" style="padding:8px 14px;font-size:0.84rem;" onclick="autoPrioritizeTopics()" title="Automatically classify High, Medium, and Low priorities using document analysis + AI">✨ Auto-Prioritize</button>
         </div>
 
         <div class="table-wrap">
@@ -3202,6 +3207,7 @@
     let timetableData = [];
     let completedSet = new Set();
     let priorityMap = {};
+    let priorityReasons = {};
     let marksMap = {};
     let activeHistoryIndex = -1;
     let calViewYear = new Date().getFullYear();
@@ -3249,6 +3255,7 @@
         timetableData,
         completed: completedArr,
         priorityMap,
+        priorityReasons,
         marksMap,
         activeHistoryIndex,
         planStartDate
@@ -3262,6 +3269,7 @@
             history[activeHistoryIndex].timetable = timetableData;
             history[activeHistoryIndex].completed = completedArr;
             history[activeHistoryIndex].priorityMap = { ...priorityMap };
+            history[activeHistoryIndex].priorityReasons = { ...priorityReasons };
             history[activeHistoryIndex].marksMap = { ...marksMap };
             localStorage.setItem(scopedKey("history"), JSON.stringify(history));
           }
@@ -3279,6 +3287,7 @@
         timetableData = s.timetableData || [];
         completedSet = new Set(s.completed || []);
         priorityMap = s.priorityMap || {};
+        priorityReasons = s.priorityReasons || {};
         marksMap = s.marksMap || {};
         activeHistoryIndex = typeof s.activeHistoryIndex === "number" ? s.activeHistoryIndex : -1;
         if (s.planStartDate) planStartDate = s.planStartDate;
@@ -3425,7 +3434,8 @@
 
         topicsList = Object.values(data.structured_topics).flat();
         completedSet.clear();
-        priorityMap = {};
+        priorityMap = data.priorities || {};
+        priorityReasons = data.priority_reasons || {};
         marksMap = {};
         timetableData = [];
 
@@ -3437,9 +3447,12 @@
         saveToHistory(file.name);
         saveWorkspaceState();
         updateProgress();
-        showToast(`Generated ${topicsList.length} study units!`);
 
-        addSystemNote(`📄 Syllabus loaded: ${topicsList.length} study units from "${file.name}". Ask me anything about your topics!`);
+        const pCounts = countPriorityBuckets();
+        const modeLabel = data.priority_method === "hybrid" ? "AI + Local" : "Local";
+        showToast(`Generated ${topicsList.length} units (${modeLabel}: ${pCounts.High} High, ${pCounts.Medium} Med, ${pCounts.Low} Low)`);
+
+        addSystemNote(`📄 Syllabus loaded: ${topicsList.length} study units from "${file.name}" (${modeLabel} priorities: ${pCounts.High} High, ${pCounts.Medium} Medium, ${pCounts.Low} Low).`);
       } catch (e) {
         showToast(`Could not connect to backend at ${API_BASE}.`, true);
       } finally {
@@ -3459,6 +3472,7 @@
         timetable: timetableData,
         completed: Array.from(completedSet),
         priorityMap: { ...priorityMap },
+        priorityReasons: { ...priorityReasons },
         marksMap: { ...marksMap },
         savedAt: new Date().toLocaleString()
       });
@@ -3531,6 +3545,7 @@
       timetableData = item.timetable || [];
       completedSet = new Set(item.completed || []);
       priorityMap = { ...(item.priorityMap || {}) };
+      priorityReasons = { ...(item.priorityReasons || {}) };
       marksMap = { ...(item.marksMap || {}) };
       const tc = document.getElementById("topicCount");
       if (tc) tc.textContent = topicsList.length > 0 ? `✅ ${topicsList.length} study units loaded from "${item.filename}".` : "";
@@ -3551,6 +3566,7 @@
       timetableData = [];
       completedSet.clear();
       priorityMap = {};
+      priorityReasons = {};
       marksMap = {};
       activeHistoryIndex = -1;
 
@@ -3634,6 +3650,7 @@
 
         const select = document.createElement("select");
         select.className = `priority-select priority-${prio}`;
+        select.title = priorityReasons[index] || "Hover after auto-prioritizing to see the reason, or select manually.";
         ["High", "Medium", "Low"].forEach(level => {
           const opt = document.createElement("option");
           opt.text = level;
@@ -3643,6 +3660,8 @@
         select.value = prio;
         select.onchange = () => {
           priorityMap[index] = select.value;
+          priorityReasons[index] = "Manually adjusted by you.";
+          select.title = priorityReasons[index];
           select.className = `priority-select priority-${select.value}`;
           row.dataset.priority = select.value;
           saveWorkspaceState();
@@ -3703,6 +3722,14 @@
       });
       priorityMap = nextPriority;
 
+      const nextReasons = {};
+      Object.entries(priorityReasons).forEach(([k, v]) => {
+        const idx = parseInt(k, 10);
+        if (idx < index) nextReasons[idx] = v;
+        else if (idx > index) nextReasons[idx - 1] = v;
+      });
+      priorityReasons = nextReasons;
+
       const nextMarks = {};
       Object.entries(marksMap).forEach(([k, v]) => {
         const idx = parseInt(k, 10);
@@ -3735,6 +3762,57 @@
         const matchStatus = sFilt === "all" || (sFilt === "done" ? row.dataset.done === "1" : row.dataset.done === "0");
         row.style.display = (matchText && matchPrio && matchStatus) ? "" : "none";
       });
+    }
+
+    function countPriorityBuckets() {
+      const counts = { High: 0, Medium: 0, Low: 0 };
+      topicsList.forEach((topic, i) => {
+        const isRevision = topic.toLowerCase().startsWith("revision");
+        const p = priorityMap[i] || (isRevision ? "Low" : "High");
+        if (counts[p] !== undefined) counts[p]++;
+      });
+      return counts;
+    }
+
+    async function autoPrioritizeTopics() {
+      if (topicsList.length === 0) return showToast("Please upload a syllabus PDF first.", true);
+      const btn = document.getElementById("autoPrioritizeBtn");
+      const orig = btn ? btn.innerHTML : "";
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = "⏳ Analyzing...";
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/prioritize`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${getAuthToken()}`,
+            "X-Client-Id": getClientId()
+          },
+          body: JSON.stringify({ units: topicsList, use_ai: true })
+        });
+        if (res.status === 401) { handleUnauthorized(); return; }
+        if (!res.ok) throw new Error("Prioritization failed");
+        const data = await res.json();
+
+        priorityMap = data.priorities || {};
+        priorityReasons = data.priority_reasons || {};
+        saveWorkspaceState();
+        renderTopicsTable();
+
+        const pCounts = countPriorityBuckets();
+        const modeLabel = data.method === "hybrid" ? "AI + Local" : "Local";
+        showToast(`Prioritized (${modeLabel}): ${pCounts.High} High, ${pCounts.Medium} Medium, ${pCounts.Low} Low`);
+      } catch (e) {
+        showToast(`Could not auto-prioritize via ${API_BASE}.`, true);
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = orig;
+        }
+      }
     }
 
     function renderMarksTable() {
@@ -4535,7 +4613,8 @@ ${syllabusCtx}`;
       renderSessions();
       renderMessages();
       if (localStorage.getItem("study_gemini_open") === "0") toggleCopilot(false);
-      show(localStorage.getItem("study_active_tab") || "upload");
+      const urlTab = new URLSearchParams(window.location.search).get("tab");
+      show(urlTab || localStorage.getItem("study_active_tab") || "upload");
 
       verifyAndHydrateAuth().then((ok) => {
         if (ok) runOpeningAnimation();
